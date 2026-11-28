@@ -36,6 +36,9 @@ def parse_script_file(filepath):
         "doctype_event": "Before Insert",
         "api_method": slug,
         "allow_guest": 0,
+        "enable_rate_limit": None,
+        "rate_limit_count": None,
+        "rate_limit_seconds": None,
         "event_frequency": "All",
         "disabled": 0,
     }
@@ -63,6 +66,12 @@ def parse_script_file(filepath):
                     meta["api_method"] = v
                 elif k == "allow_guest":
                     meta["allow_guest"] = 1 if v in ["1", "true", "True"] else 0
+                elif k == "enable_rate_limit":
+                    meta["enable_rate_limit"] = 1 if v in ["1", "true", "True"] else 0
+                elif k == "rate_limit_count" and v.isdigit():
+                    meta["rate_limit_count"] = int(v)
+                elif k == "rate_limit_seconds" and v.isdigit():
+                    meta["rate_limit_seconds"] = int(v)
                 elif k == "frequency":
                     meta["event_frequency"] = v
                 elif k == "disabled":
@@ -72,6 +81,14 @@ def parse_script_file(filepath):
             body_start_idx = idx + 1
         else:
             break
+
+    # Frappe requires Enable Rate Limit on API scripts that allow guests.
+    if meta["script_type"] == "API" and meta["allow_guest"]:
+        meta["enable_rate_limit"] = 1
+        if meta["rate_limit_count"] is None:
+            meta["rate_limit_count"] = 120
+        if meta["rate_limit_seconds"] is None:
+            meta["rate_limit_seconds"] = 60
 
     # Body is everything after the header comments (or the full content)
     body = "\n".join(lines[body_start_idx:]).lstrip("\r\n")
@@ -114,31 +131,30 @@ def sync_scripts_to_fixture():
         # Note: In Frappe, storing the full file with comments preserves header when exported
         script_code = full_content
 
+        sync_fields = {
+            "script": script_code,
+            "script_type": meta["script_type"],
+            "api_method": meta["api_method"],
+            "allow_guest": meta["allow_guest"],
+            "disabled": meta["disabled"],
+            "reference_doctype": meta["reference_doctype"],
+            "doctype_event": meta["doctype_event"],
+            "event_frequency": meta["event_frequency"],
+        }
+        if meta["enable_rate_limit"] is not None:
+            sync_fields["enable_rate_limit"] = meta["enable_rate_limit"]
+        if meta["rate_limit_count"] is not None:
+            sync_fields["rate_limit_count"] = meta["rate_limit_count"]
+        if meta["rate_limit_seconds"] is not None:
+            sync_fields["rate_limit_seconds"] = meta["rate_limit_seconds"]
+
         if name in scripts_by_name:
             doc = scripts_by_name[name]
             changed = False
-
-            if doc.get("script") != script_code:
-                doc["script"] = script_code
-                changed = True
-            if doc.get("script_type") != meta["script_type"]:
-                doc["script_type"] = meta["script_type"]
-                changed = True
-            if doc.get("api_method") != meta["api_method"]:
-                doc["api_method"] = meta["api_method"]
-                changed = True
-            if doc.get("allow_guest") != meta["allow_guest"]:
-                doc["allow_guest"] = meta["allow_guest"]
-                changed = True
-            if doc.get("disabled") != meta["disabled"]:
-                doc["disabled"] = meta["disabled"]
-                changed = True
-            if doc.get("reference_doctype") != meta["reference_doctype"]:
-                doc["reference_doctype"] = meta["reference_doctype"]
-                changed = True
-            if doc.get("doctype_event") != meta["doctype_event"]:
-                doc["doctype_event"] = meta["doctype_event"]
-                changed = True
+            for k, val in sync_fields.items():
+                if doc.get(k) != val:
+                    doc[k] = val
+                    changed = True
 
             if changed:
                 doc["modified"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")
@@ -152,13 +168,13 @@ def sync_scripts_to_fixture():
                 "docstatus": 0,
                 "doctype": "Server Script",
                 "doctype_event": meta["doctype_event"],
-                "enable_rate_limit": 0,
+                "enable_rate_limit": meta["enable_rate_limit"] or 0,
                 "event_frequency": meta["event_frequency"],
                 "modified": datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f"),
                 "module": "opd_clinic_1",
                 "name": name,
-                "rate_limit_count": 5,
-                "rate_limit_seconds": 86400,
+                "rate_limit_count": meta["rate_limit_count"] or 5,
+                "rate_limit_seconds": meta["rate_limit_seconds"] or 86400,
                 "reference_doctype": meta["reference_doctype"],
                 "script": script_code,
                 "script_type": meta["script_type"],

@@ -4,6 +4,9 @@
 # event: Before Insert
 # api_method: appt_slots
 # allow_guest: 1
+# enable_rate_limit: 1
+# rate_limit_count: 120
+# rate_limit_seconds: 60
 # frequency: All
 # disabled: 0
 
