@@ -146,7 +146,7 @@ login_required: 1
 /* KPI Cards Grid */
 #cd .kpi-grid{
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  grid-template-columns:repeat(3,minmax(0,1fr));
   gap:16px;
   margin-bottom:20px;
 }
@@ -239,7 +239,6 @@ login_required: 1
   background:linear-gradient(135deg,#ffffff 0%,#f0f8f3 100%);
   border:2px solid #8cc9b5;
   box-shadow:0 4px 18px rgba(18,92,58,0.12);
-  grid-column:span 2;
 }
 #cd .profit-header{
   display:flex;
@@ -260,22 +259,24 @@ login_required: 1
 #cd .profit-val-grp{
   display:flex;
   align-items:baseline;
-  gap:12px;
+  gap:10px;
   flex-wrap:wrap;
-  margin:10px 0 6px;
+  margin:4px 0 6px;
 }
 #cd .profit-val{
-  font-size:2.2rem;
+  font-size:1.85rem;
   font-weight:900;
   color:var(--brand);
+  line-height:1.2;
 }
 #cd .profit-pct{
-  font-size:1.25rem;
+  font-size:.86rem;
   font-weight:800;
   color:#0f5132;
   background:#d1e7dd;
-  padding:3px 12px;
+  padding:3px 10px;
   border-radius:20px;
+  white-space:nowrap;
 }
 
 /* Detail Section Grid */
@@ -326,7 +327,7 @@ login_required: 1
 #cd [hidden]{display:none!important}
 
 @media(max-width:820px){
-  #cd .profit-card{grid-column:span 1}
+  #cd .kpi-grid{grid-template-columns:1fr 1fr}
   #cd .grid-2{grid-template-columns:1fr}
   #cd .filter-bar{flex-direction:column;align-items:stretch}
   #cd .pills{justify-content:stretch;width:100%}
@@ -334,6 +335,9 @@ login_required: 1
   #cd .dates-grp{width:100%;justify-content:space-between}
   #cd .dates-grp input{flex:1}
   #cd .btn-apply{width:100%}
+}
+@media(max-width:560px){
+  #cd .kpi-grid{grid-template-columns:1fr}
 }
 </style>
 
@@ -388,7 +392,7 @@ login_required: 1
 <div id="content" hidden>
   <!-- Main KPI Cards -->
   <div class="kpi-grid">
-    <!-- 1. Patients -->
+    <!-- 1. Patient -->
     <div class="card">
       <div>
         <div class="kpi-header">
@@ -413,7 +417,25 @@ login_required: 1
       <a href="/registration" class="kpi-link">+ Register Patient &rarr;</a>
     </div>
 
-    <!-- 2. Consultation Fees -->
+    <!-- 2. Purchase -->
+    <div class="card">
+      <div>
+        <div class="kpi-header">
+          <span class="kpi-title">Total Purchases</span>
+          <span class="kpi-icon">📦</span>
+        </div>
+        <div class="kpi-val" id="val-purchases">&#8377;0.00</div>
+        <div class="kpi-sub">
+          <span>Distributor bills: <strong id="sub-purchase-bills">0</strong></span>
+        </div>
+        <div class="kpi-sub" style="margin-top:4px">
+          <span>Purchases excl. returns</span>
+        </div>
+      </div>
+      <a href="/purchase-import" class="kpi-link">Import Purchases &rarr;</a>
+    </div>
+
+    <!-- 3. Consultation fee -->
     <div class="card">
       <div>
         <div class="kpi-header">
@@ -434,7 +456,7 @@ login_required: 1
       </div>
     </div>
 
-    <!-- 3. Pharmacy Total Sales -->
+    <!-- 4. Pharmacy sales -->
     <div class="card">
       <div>
         <div class="kpi-header">
@@ -452,29 +474,29 @@ login_required: 1
       <a href="/pharmacy" class="kpi-link">Go to Pharmacy Counter &rarr;</a>
     </div>
 
-    <!-- 4. Total Purchases -->
+    <!-- 5. Total revenue -->
     <div class="card">
       <div>
         <div class="kpi-header">
-          <span class="kpi-title">Total Purchases</span>
-          <span class="kpi-icon">📦</span>
+          <span class="kpi-title">Total Revenue</span>
+          <span class="kpi-icon">💰</span>
         </div>
-        <div class="kpi-val" id="val-purchases">&#8377;0.00</div>
+        <div class="kpi-val" id="val-total-revenue">&#8377;0.00</div>
         <div class="kpi-sub">
-          <span>Distributor bills: <strong id="sub-purchase-bills">0</strong></span>
+          <span>Consultation: <strong id="sub-rev-consult">&#8377;0.00</strong></span>
         </div>
         <div class="kpi-sub" style="margin-top:4px">
-          <span>Purchases excl. returns</span>
+          <span>Pharmacy net: <strong id="sub-rev-pharmacy">&#8377;0.00</strong></span>
         </div>
       </div>
-      <a href="/purchase-import" class="kpi-link">Import Purchases &rarr;</a>
+      <a href="#rev-breakdown" class="kpi-link">View Breakdown &rarr;</a>
     </div>
 
-    <!-- 5. Profit in Amount & Percentage (Hero Card) -->
+    <!-- 6. Profit -->
     <div class="card profit-card">
       <div>
         <div class="profit-header">
-          <div style="display:flex;align-items:center;gap:8px">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             <span class="kpi-title" style="color:var(--brand);margin:0">Total Clinic Profit</span>
             <span class="profit-badge">Net Return</span>
           </div>
@@ -488,14 +510,14 @@ login_required: 1
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;padding-top:10px;border-top:1.5px solid var(--line)">
           <div>
-            <div style="font-size:.78rem;font-weight:700;color:var(--mute);text-transform:uppercase">Pharmacy Margin</div>
-            <div style="font-size:1.15rem;font-weight:900;color:var(--brand)" id="sub-ph-profit">&#8377;0.00</div>
-            <div style="font-size:.8rem;color:var(--mute)">Margin: <strong id="sub-ph-margin">0%</strong></div>
+            <div style="font-size:.74rem;font-weight:700;color:var(--mute);text-transform:uppercase">Pharmacy Margin</div>
+            <div style="font-size:1.05rem;font-weight:900;color:var(--brand)" id="sub-ph-profit">&#8377;0.00</div>
+            <div style="font-size:.78rem;color:var(--mute)">Margin: <strong id="sub-ph-margin">0%</strong></div>
           </div>
           <div>
-            <div style="font-size:.78rem;font-weight:700;color:var(--mute);text-transform:uppercase">Combined Revenue</div>
-            <div style="font-size:1.15rem;font-weight:900;color:var(--ink)" id="sub-total-revenue">&#8377;0.00</div>
-            <div style="font-size:.8rem;color:var(--mute)">Consultation + Pharmacy</div>
+            <div style="font-size:.74rem;font-weight:700;color:var(--mute);text-transform:uppercase">Consultation</div>
+            <div style="font-size:1.05rem;font-weight:900;color:var(--ink)" id="sub-profit-consult">&#8377;0.00</div>
+            <div style="font-size:.78rem;color:var(--mute)">Fee profit share</div>
           </div>
         </div>
       </div>
@@ -505,7 +527,7 @@ login_required: 1
   <!-- Detailed Breakdowns -->
   <div class="grid-2">
     <!-- Financial Breakdown Card -->
-    <div class="sec-card">
+    <div class="sec-card" id="rev-breakdown">
       <div class="sec-title">
         <span>💵</span> Revenue & Cost Breakdown
       </div>
@@ -684,27 +706,32 @@ function loadDashboard(){
     $('#sub-pt-new').textContent = Number(d.patients.new || 0).toLocaleString();
     $('#sub-pt-appts').textContent = Number(d.patients.appointments || 0).toLocaleString();
 
-    // 2. Consultation
+    // 2. Purchases
+    $('#val-purchases').textContent = inr(d.purchases.net);
+    $('#sub-purchase-bills').textContent = d.purchases.bills_count;
+
+    // 3. Consultation
     $('#val-consult').textContent = inr(d.consultation.total);
     $('#sub-consult-count').textContent = d.consultation.count;
     var avgConsult = d.consultation.count > 0 ? (d.consultation.total / d.consultation.count) : 0;
     $('#sub-consult-avg').textContent = inr(avgConsult);
 
-    // 3. Pharmacy Sales
+    // 4. Pharmacy Sales
     $('#val-pharmacy').textContent = inr(d.pharmacy.net_sales);
     $('#sub-pharmacy-bills').textContent = d.pharmacy.bills_count;
     $('#sub-pharmacy-returns').textContent = inr(d.pharmacy.returns);
 
-    // 4. Purchases
-    $('#val-purchases').textContent = inr(d.purchases.net);
-    $('#sub-purchase-bills').textContent = d.purchases.bills_count;
+    // 5. Total Revenue
+    $('#val-total-revenue').textContent = inr(d.profit.total_revenue);
+    $('#sub-rev-consult').textContent = inr(d.consultation.total);
+    $('#sub-rev-pharmacy').textContent = inr(d.pharmacy.net_sales);
 
-    // 5. Profit (Hero Card)
+    // 6. Profit (Hero Card)
     $('#val-profit').textContent = inr(d.profit.gross_profit);
     $('#val-profit-pct').textContent = d.profit.gross_margin_pct + '% Margin';
     $('#sub-ph-profit').textContent = inr(d.pharmacy.profit);
     $('#sub-ph-margin').textContent = d.pharmacy.margin_pct + '%';
-    $('#sub-total-revenue').textContent = inr(d.profit.total_revenue);
+    $('#sub-profit-consult').textContent = inr(d.consultation.total);
 
     // 6. Detailed Financial Table
     $('#dt-consult').textContent = inr(d.consultation.total);
