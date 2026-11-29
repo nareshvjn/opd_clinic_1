@@ -511,10 +511,14 @@ if(h==='sale'||h==='purchase'||h==='list'){
 }
 
 function localIso(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-var isAdmin=false, serverToday=localIso();
+var isAdmin=false, canEditSale=false, serverToday=localIso();
 
 function amendInvoice(doctype, invName){
   var isSale=(doctype==='Sales Invoice');
+  if(isSale && !canEditSale){
+    toast('You do not have permission to edit sales invoices.',1);
+    return;
+  }
   var msg=isSale
     ? 'Edit sale invoice '+invName+'? This will load the bill so you can make adjustments. The original invoice stays active until you complete the sale.'
     : 'Edit purchase invoice '+invName+'? This will load the purchase so you can make adjustments. The original invoice stays active until you save.';
@@ -529,6 +533,7 @@ function amendInvoice(doctype, invName){
 call('ph_meta').then(function(m){
   csrf=m.csrf||'';wh=m.warehouse||'';
   isAdmin=!!m.is_admin;
+  canEditSale=(m.can_edit_sale!==undefined)?!!m.can_edit_sale:isAdmin;
   serverToday=m.today||localIso();
   $('#wh').innerHTML=m.warehouses.map(function(w){return '<option'+(w===wh?' selected':'')+'>'+esc(w)+'</option>'}).join('');
   if(!m.warehouses.length) toast('No store (warehouse) found. Create one in Desk first.',1);
@@ -571,12 +576,15 @@ $('#sl-date-search').onclick=function(){
   var b=this;b.disabled=true;
   $('#sl-list').innerHTML='<p class="hint">Loading sales...</p>';
   call('sr_list',{date:d}).then(function(r){
+    if(r.is_admin!==undefined) isAdmin=!!r.is_admin;
+    if(r.can_edit_sale!==undefined) canEditSale=!!r.can_edit_sale;
+    if(r.today) serverToday=r.today;
     if(!r.invoices.length){
       $('#sl-list').innerHTML='<p class="hint">No sales invoices on '+fmtDate(d)+'.</p>';
       return;
     }
     var total=0;r.invoices.forEach(function(x){total+=n(x.total)});
-    var canEditDate=isAdmin || !serverToday || d>=serverToday;
+    var canEditDate=canEditSale && (isAdmin || !serverToday || d>=serverToday);
     var summary='<div class="sum" style="font-weight:700;margin-bottom:10px"><span>'+r.invoices.length+' invoice(s) / returns</span><b>Total: '+inr(total)+'</b></div>';
     var rows=r.invoices.map(function(iv){
       var badge=iv.is_return?'<span class="badge-return">Return Note</span>':'';
@@ -919,6 +927,7 @@ function loadBatchDetail(bname){
     if(ls.detailBatch!==bname) return;
     ls.detailData=r;
     if(r.is_admin!==undefined) isAdmin=!!r.is_admin;
+    if(r.can_edit_sale!==undefined) canEditSale=!!r.can_edit_sale;
     if(r.today) serverToday=r.today;
     var b=r.batch||{};
     $('#bd-title').textContent=b.name||bname;
@@ -1082,7 +1091,7 @@ function renderSalesTab(r){
     var isRet=Boolean(s.is_return);
     var custTitle=s.customer_name||s.customer||'Walk-in';
     var ptSub=(s.patient_name && s.patient_name!==custTitle)?' <span class="hint">('+esc(s.patient_name)+')</span>':'';
-    var canEdit=isAdmin || !serverToday || !s.posting_date || s.posting_date>=serverToday;
+    var canEdit=canEditSale && (isAdmin || !serverToday || !s.posting_date || s.posting_date>=serverToday);
     var editBtn=canEdit
       ? (isRet?'<a class="btn sm" href="/sale-return?edit='+encodeURIComponent(s.invoice)+'">Edit</a>':'<button type="button" class="btn sm" data-edit-sale="'+esc(s.invoice)+'">Edit</button>')
       : '';

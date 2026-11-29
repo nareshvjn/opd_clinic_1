@@ -16,12 +16,19 @@ if not is_admin:
             break
 ok = is_admin
 if not ok:
-    for r in ["Stock User", "Stock Manager", "Accounts User", "Sales User", "Purchase User", "System Manager"]:
+    for r in ["Stock User", "Stock Manager", "Accounts Manager", "Accounts User", "Sales User", "Purchase User", "System Manager"]:
         if frappe.db.exists("Has Role", {"parent": user, "role": r}):
             ok = True
             break
 if not ok:
     frappe.throw("You don't have access to the pharmacy.")
+
+can_edit_sale = is_admin
+if not can_edit_sale:
+    for r in ["Accounts Manager", "Stock Manager"]:
+        if frappe.db.exists("Has Role", {"parent": user, "role": r}):
+            can_edit_sale = True
+            break
 
 
 def num(v):
@@ -746,5 +753,6 @@ frappe.response["message"] = {
     "stock_entries": stock_entries,
     "sales": sales,
     "is_admin": is_admin,
+    "can_edit_sale": can_edit_sale,
     "today": str(frappe.utils.today()),
 }

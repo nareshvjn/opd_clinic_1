@@ -16,12 +16,19 @@ if not is_admin:
             break
 ok = is_admin
 if not ok:
-    for r in ["Stock User", "Stock Manager", "Accounts User", "Sales User", "Purchase User", "System Manager"]:
+    for r in ["Stock User", "Stock Manager", "Accounts Manager", "Accounts User", "Sales User", "Purchase User", "System Manager"]:
         if frappe.db.exists("Has Role", {"parent": user, "role": r}):
             ok = True
             break
 if not ok:
     frappe.throw("You don't have access to this action.")
+
+can_edit_sale = is_admin
+if not can_edit_sale:
+    for r in ["Accounts Manager", "Stock Manager"]:
+        if frappe.db.exists("Has Role", {"parent": user, "role": r}):
+            can_edit_sale = True
+            break
 
 doctype = (frappe.form_dict.get("doctype") or "").strip()
 name    = (frappe.form_dict.get("name") or "").strip()
@@ -31,6 +38,9 @@ if not doctype or not name:
 
 if doctype not in ["Sales Invoice", "Purchase Invoice"]:
     frappe.throw("Invalid DocType.")
+
+if doctype == "Sales Invoice" and not can_edit_sale:
+    frappe.throw("You do not have permission to edit sales invoices.")
 
 if not frappe.db.exists(doctype, name):
     frappe.throw(doctype + " not found: " + name)

@@ -24,6 +24,13 @@ if not ok:
 if not ok:
     frappe.throw("You don't have permission to view fee invoices.")
 
+can_edit = is_admin
+if not can_edit:
+    for r in ["Accounts Manager", "Physician"]:
+        if frappe.db.exists("Has Role", {"parent": user, "role": r}):
+            can_edit = True
+            break
+
 today_str = str(frappe.utils.today())
 date = (frappe.form_dict.get("date") or "").strip() or today_str
 try:
@@ -232,4 +239,5 @@ frappe.response["message"] = {
     "invoices": invoices,
     "today": today_str,
     "is_admin": is_admin,
+    "can_edit": can_edit,
 }

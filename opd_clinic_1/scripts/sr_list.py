@@ -7,12 +7,28 @@
 # frequency: All
 # disabled: 0
 
-ok = False
-for r in ["Stock User", "Stock Manager", "Accounts User", "Sales User", "System Manager"]:
-    if frappe.db.exists("Has Role", {"parent": frappe.session.user, "role": r}):
-        ok = True
+user = frappe.session.user
+is_admin = (user == "Administrator")
+if not is_admin:
+    for r in ["Healthcare Administrator", "System Manager"]:
+        if frappe.db.exists("Has Role", {"parent": user, "role": r}):
+            is_admin = True
+            break
+ok = is_admin
+if not ok:
+    for r in ["Stock User", "Stock Manager", "Accounts Manager", "Accounts User", "Sales User", "System Manager"]:
+        if frappe.db.exists("Has Role", {"parent": user, "role": r}):
+            ok = True
+            break
 if not ok:
     frappe.throw("You don't have access to this page.")
+
+can_edit_sale = is_admin
+if not can_edit_sale:
+    for r in ["Accounts Manager", "Stock Manager"]:
+        if frappe.db.exists("Has Role", {"parent": user, "role": r}):
+            can_edit_sale = True
+            break
 
 date = (frappe.form_dict.get("date") or "").strip()
 if not date:
@@ -42,4 +58,9 @@ for r in rows:
         "return_against": r.return_against or ""
     })
 
-frappe.response["message"] = {"invoices": invoices}
+frappe.response["message"] = {
+    "invoices": invoices,
+    "is_admin": is_admin,
+    "can_edit_sale": can_edit_sale,
+    "today": str(frappe.utils.today()),
+}

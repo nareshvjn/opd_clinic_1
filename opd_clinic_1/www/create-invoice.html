@@ -373,7 +373,7 @@ if(curUser === 'Guest'){
 var $=function(s){return document.querySelector('#ci '+s)};
 var $$=function(s){return document.querySelectorAll('#ci '+s)};
 
-var csrf='', serverToday='', isAdmin=false, quickItems=[], editingInvoice=null, editingDocstatus=0;
+var csrf='', serverToday='', isAdmin=false, canEditInvoice=false, quickItems=[], editingInvoice=null, editingDocstatus=0;
 var state={patient:null, lines:[]};
 
 function esc(s){var d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML}
@@ -851,14 +851,14 @@ function renderReceipt(r){
     (r.note?'<p class="hint">'+esc(r.note)+'</p>':'')+
     '<div id="ci-rc-actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">'+
       '<a class="btn go" id="ci-rc-print" href="/printview?doctype=Sales%20Invoice&name='+encodeURIComponent(r.invoice)+'&trigger_print=1" target="_blank" rel="noopener">Print Invoice</a>'+
-      '<button type="button" class="btn sec" id="ci-rc-edit">Edit Invoice</button>'+
-      '<button type="button" class="btn" id="ci-rc-cancel" style="background:var(--err)">Cancel Invoice</button>'+
+      (canEditInvoice?'<button type="button" class="btn sec" id="ci-rc-edit">Edit Invoice</button>':'')+
+      (canEditInvoice?'<button type="button" class="btn" id="ci-rc-cancel" style="background:var(--err)">Cancel Invoice</button>':'')+
       '<a class="btn" id="ci-rc-open" style="background:#5d7184" href="/app/sales-invoice/'+encodeURIComponent(r.invoice)+'" target="_blank" rel="noopener">Open in ERPNext</a>'+
       '<button type="button" class="btn sec" id="ci-another">New Invoice</button>'+
     '</div>';
 
-  $('#ci-rc-edit').onclick=function(){ loadInvoiceForEdit(r.invoice); };
-  $('#ci-rc-cancel').onclick=function(){
+  if($('#ci-rc-edit')) $('#ci-rc-edit').onclick=function(){ loadInvoiceForEdit(r.invoice); };
+  if($('#ci-rc-cancel')) $('#ci-rc-cancel').onclick=function(){
     performCancelInvoice(r.invoice, r.docstatus, [this, $('#ci-rc-edit')], function(deleted){
       $('#ci-rc-badge').innerHTML='<span class="badge bad">'+(deleted?'Deleted':'Cancelled')+'</span>';
       ['ci-rc-print','ci-rc-edit','ci-rc-cancel'].forEach(function(id){
@@ -999,6 +999,7 @@ if(linkedAppointment) metaInitParams.appointment=linkedAppointment;
 call('inv_meta', metaInitParams).then(function(m){
   csrf=m.csrf||'';
   isAdmin=!!m.is_admin;
+  canEditInvoice=(m.can_edit_invoice!==undefined)?!!m.can_edit_invoice:isAdmin;
   serverToday=m.today||localIso();
   if(!editingInvoice) $('#ci-date').value=serverToday;
   if(!isAdmin) $('#ci-date').min=serverToday;
@@ -1025,7 +1026,11 @@ call('inv_meta', metaInitParams).then(function(m){
   renderQuickChips(m.items||[]);
 
   if(editParam){
-    loadInvoiceForEdit(editParam);
+    if(!canEditInvoice){
+      toast('You do not have permission to edit invoices.', 1);
+    } else {
+      loadInvoiceForEdit(editParam);
+    }
   } else {
     if(!linkedAppointment && m.appointment) linkedAppointment=m.appointment;
     if(m.patient){

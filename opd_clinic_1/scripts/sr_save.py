@@ -16,12 +16,19 @@ if not is_admin:
             break
 ok = is_admin
 if not ok:
-    for r in ["Stock User", "Stock Manager", "Accounts User", "Sales User", "System Manager"]:
+    for r in ["Stock User", "Stock Manager", "Accounts Manager", "Accounts User", "Sales User", "System Manager"]:
         if frappe.db.exists("Has Role", {"parent": user, "role": r}):
             ok = True
             break
 if not ok:
     frappe.throw("You don't have access to this page.")
+
+can_edit_sale = is_admin
+if not can_edit_sale:
+    for r in ["Accounts Manager", "Stock Manager"]:
+        if frappe.db.exists("Has Role", {"parent": user, "role": r}):
+            can_edit_sale = True
+            break
 
 def num(v):
     try:
@@ -48,6 +55,8 @@ if p_date < today_date and not is_admin:
     frappe.throw("Only admin accounts can create backdated sales returns. Use today's date.")
 
 if amend_return:
+    if not can_edit_sale:
+        frappe.throw("You do not have permission to edit return invoices.")
     if not frappe.db.exists("Sales Invoice", amend_return):
         frappe.throw("Original return note not found: " + amend_return)
     old_ret = frappe.get_doc("Sales Invoice", amend_return)
@@ -61,10 +70,12 @@ if amend_return:
     for p in pes:
         pe_doc = frappe.get_doc("Payment Entry", p.parent)
         if pe_doc.docstatus == 1:
+            pe_doc.flags.ignore_permissions = True
             pe_doc.cancel()
     if not invoice:
         invoice = old_ret.return_against
     if old_ret.docstatus == 1:
+        old_ret.flags.ignore_permissions = True
         old_ret.cancel()
 
 if not invoice or not lines:
@@ -137,6 +148,7 @@ if ret.is_pos and ret.payments:
     ret.payments[0].amount = ret.rounded_total or ret.grand_total
 
 ret.insert(ignore_permissions=True)
+ret.flags.ignore_permissions = True
 ret.submit()
 
 frappe.response["message"] = {

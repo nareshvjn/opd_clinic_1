@@ -136,9 +136,9 @@ after_install = "opd_clinic_1.setup.after_migrate"
 # 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
 # }
 #
-# has_permission = {
-# 	"Event": "frappe.desk.doctype.event.event.has_permission",
-# }
+has_permission = {
+	"Sales Invoice": "opd_clinic_1.permissions.sales_invoice_has_permission",
+}
 
 # DocType Class
 # ---------------
@@ -152,13 +152,14 @@ after_install = "opd_clinic_1.setup.after_migrate"
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	"Sales Invoice": {
+		"before_save": "opd_clinic_1.permissions.validate_sales_invoice_mutation",
+		"before_update_after_submit": "opd_clinic_1.permissions.validate_sales_invoice_mutation",
+		"before_cancel": "opd_clinic_1.permissions.validate_sales_invoice_mutation",
+		"on_trash": "opd_clinic_1.permissions.validate_sales_invoice_mutation",
+	}
+}
 
 # Scheduled Tasks
 # ---------------

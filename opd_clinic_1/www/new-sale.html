@@ -376,7 +376,7 @@ function call(method,params,post){
 }
 
 function localIso(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-var isAdmin=false, serverToday=localIso(), metaLoaded=false;
+var isAdmin=false, canEditSale=false, serverToday=localIso(), metaLoaded=false;
 function syncSaleDateLock(){
   var el=$('#sl-date');
   if(!el || !metaLoaded) return;
@@ -399,6 +399,7 @@ $('#sl-date').onchange=syncSaleDateLock;
 call('ph_meta').then(function(m){
   csrf=m.csrf||'';wh=m.warehouse||'';
   isAdmin=!!m.is_admin;
+  canEditSale=(m.can_edit_sale!==undefined)?!!m.can_edit_sale:isAdmin;
   metaLoaded=true;
   serverToday=m.today||localIso();
   if(!editingInvoice && (!m.today || $('#sl-date').value===localIso())) $('#sl-date').value=serverToday;
@@ -415,6 +416,11 @@ function checkEditMode(){
   var raw=null;
   try{raw=sessionStorage.getItem('edit_sale');sessionStorage.removeItem('edit_sale')}catch(e){}
   if(!raw)return;
+  if(!canEditSale){
+    editingInvoice=null;
+    toast('You do not have permission to edit sales invoices.',1);
+    return;
+  }
   var d=JSON.parse(raw);
   editingInvoice=d.name;
   $('#edit-banner').style.display='block';

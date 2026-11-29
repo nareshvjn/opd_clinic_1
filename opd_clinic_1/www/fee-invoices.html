@@ -228,7 +228,7 @@ function call(method,params){
   });
 }
 
-var isAdmin=false, serverToday=localIso(), curStatus='all', cachedRows=[];
+var isAdmin=false, canEditInv=false, serverToday=localIso(), curStatus='all', cachedRows=[];
 
 function updateDateFmt(){
   var v=$('#fi-date').value;
@@ -268,7 +268,7 @@ function renderList(){
       draftCount+=1;
     }
   });
-  var canEditDate=isAdmin || !serverToday || d>=serverToday;
+  var canEditDate=canEditInv && (isAdmin || !serverToday || d>=serverToday);
   var countLbl=filtered.length+' fee invoice(s)'+(draftCount?' ('+subCount+' submitted, '+draftCount+' draft)':'');
   var summary='<div class="sum" style="font-weight:700;margin-bottom:10px"><span>'+countLbl+'</span><b>Total: '+inr(subTotal)+'</b></div>';
   var html=filtered.map(function(iv){
@@ -316,6 +316,7 @@ function loadInvoices(){
   call('fee_list',{date:d, status:'all'}).then(function(r){
     if(!r) return;
     isAdmin=!!r.is_admin;
+    canEditInv=(r.can_edit!==undefined)?!!r.can_edit:isAdmin;
     serverToday=r.today||serverToday;
     cachedRows=r.invoices||[];
     renderList();

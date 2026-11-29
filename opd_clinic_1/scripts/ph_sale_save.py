@@ -16,12 +16,19 @@ if not is_admin:
             break
 ok = is_admin
 if not ok:
-    for r in ["Stock User", "Stock Manager", "Accounts User", "Sales User", "Purchase User", "System Manager"]:
+    for r in ["Stock User", "Stock Manager", "Accounts Manager", "Accounts User", "Sales User", "Purchase User", "System Manager"]:
         if frappe.db.exists("Has Role", {"parent": user, "role": r}):
             ok = True
             break
 if not ok:
     frappe.throw("You don't have access to the pharmacy.")
+
+can_edit_sale = is_admin
+if not can_edit_sale:
+    for r in ["Accounts Manager", "Stock Manager"]:
+        if frappe.db.exists("Has Role", {"parent": user, "role": r}):
+            can_edit_sale = True
+            break
 
 def num(v):
     try:
@@ -58,6 +65,8 @@ if not wh or not lines:
 
 # If amending an invoice, validate and cancel the original submitted invoice now so stock is returned
 if amend_invoice:
+    if not can_edit_sale:
+        frappe.throw("You do not have permission to edit sales invoices.")
     if not frappe.db.exists("Sales Invoice", amend_invoice):
         frappe.throw("Original sales invoice not found: " + amend_invoice)
     old_si = frappe.get_doc("Sales Invoice", amend_invoice)
@@ -70,8 +79,10 @@ if amend_invoice:
     for p in pes:
         pe_doc = frappe.get_doc("Payment Entry", p.parent)
         if pe_doc.docstatus == 1:
+            pe_doc.flags.ignore_permissions = True
             pe_doc.cancel()
     if old_si.docstatus == 1:
+        old_si.flags.ignore_permissions = True
         old_si.cancel()
 
 company = frappe.db.get_single_value("Global Defaults", "default_company")
@@ -224,6 +235,7 @@ if mode and mode != "Credit":
         })
 
 si.insert(ignore_permissions=True)
+si.flags.ignore_permissions = True
 si.submit()
 frappe.response["message"] = {
     "invoice": si.name,

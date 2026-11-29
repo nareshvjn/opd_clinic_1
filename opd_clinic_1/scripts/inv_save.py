@@ -24,6 +24,13 @@ if not ok:
 if not ok:
     frappe.throw("You do not have permission to create invoices.")
 
+can_edit_invoice = is_admin
+if not can_edit_invoice:
+    for r in ["Accounts Manager", "Physician"]:
+        if frappe.db.exists("Has Role", {"parent": user, "role": r}):
+            can_edit_invoice = True
+            break
+
 def is_ref_free(ref_dt, ref_dn, exclude_inv=""):
     if not ref_dt or not ref_dn or not frappe.db.exists(ref_dt, ref_dn):
         return False
@@ -67,6 +74,8 @@ today_str = str(frappe.utils.today())
 today_date = frappe.utils.getdate(today_str)
 
 if action == "cancel":
+    if not can_edit_invoice:
+        frappe.throw("You do not have permission to cancel or delete invoices.")
     inv_name = (f.get("invoice") or "").strip()
     if not inv_name or not frappe.db.exists("Sales Invoice", inv_name):
         frappe.throw("Invoice not found.")
@@ -149,6 +158,8 @@ else:
     updating_draft = False
     amend_from = ""
     if amend_invoice:
+        if not can_edit_invoice:
+            frappe.throw("You do not have permission to edit existing invoices.")
         if not frappe.db.exists("Sales Invoice", amend_invoice):
             frappe.throw("Original invoice not found: " + amend_invoice)
         old_si = frappe.get_doc("Sales Invoice", amend_invoice)
@@ -571,6 +582,7 @@ else:
         si.insert(ignore_permissions=True)
 
     if not save_draft:
+        si.flags.ignore_permissions = True
         si.submit()
         if appointment and not is_drug_only_inv and frappe.db.exists("Patient Appointment", appointment):
             try:

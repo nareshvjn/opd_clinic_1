@@ -24,6 +24,13 @@ if not ok:
 if not ok:
     frappe.throw("You do not have permission to create invoices.")
 
+can_edit_invoice = is_admin
+if not can_edit_invoice:
+    for r in ["Accounts Manager", "Physician"]:
+        if frappe.db.exists("Has Role", {"parent": user, "role": r}):
+            can_edit_invoice = True
+            break
+
 def default_service_rate(code, name, std_rate):
     val = float(std_rate or 0)
     if val > 0:
@@ -166,6 +173,8 @@ elif action == "patient_encounters":
     frappe.response["message"] = {"encounters": get_patient_encounters(patient_id)}
 
 elif action == "load_invoice":
+    if not can_edit_invoice:
+        frappe.throw("You do not have permission to edit invoices.")
     inv_name = (f.get("name") or "").strip()
     if not inv_name or not frappe.db.exists("Sales Invoice", inv_name):
         frappe.throw("Invoice not found.")
@@ -401,6 +410,7 @@ else:
         "encounter": enc_id,
         "encounters": encounters_list,
         "is_admin": is_admin,
+        "can_edit_invoice": can_edit_invoice,
         "today": str(frappe.utils.today()),
         "csrf": token
     }

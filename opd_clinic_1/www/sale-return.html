@@ -277,7 +277,7 @@
 (function(){
 var $=function(s){return document.querySelector('#sr '+s)};
 function localIso(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-var csrf='',inv=null,editingReturn=null,isAdmin=false,serverToday=localIso();
+var csrf='',inv=null,editingReturn=null,isAdmin=false,canEditSale=false,serverToday=localIso();
 function syncRetDateLock(){
   var el=$('#ret-date');
   if(!el) return;
@@ -316,6 +316,7 @@ function call(method,params,post){
 call('ph_meta').then(function(m){
   csrf=m.csrf||'';
   isAdmin=!!m.is_admin;
+  canEditSale=(m.can_edit_sale!==undefined)?!!m.can_edit_sale:isAdmin;
   serverToday=m.today||localIso();
   if(!$('#inv-date').value || $('#inv-date').value===localIso()) $('#inv-date').value=serverToday;
   updateDateDisplay();
@@ -402,14 +403,16 @@ function loadInvoice(name, autoEdit){
   call('sr_load',{invoice:name}).then(function(r){
     inv=r;
     if(typeof r.is_admin!=='undefined') isAdmin=!!r.is_admin;
+    if(typeof r.can_edit_sale!=='undefined') canEditSale=!!r.can_edit_sale;
     if(r.today) serverToday=r.today;
     toast('');
     if(inv.is_return){
       var pastRet=!isAdmin && serverToday && inv.date && inv.date<serverToday;
-      if(autoEdit && !pastRet){
+      if(autoEdit && canEditSale && !pastRet){
         enterEditModeForReturn();
       }else{
-        if(autoEdit && pastRet) toast('Past-dated return notes can only be edited by an admin account.',1);
+        if(autoEdit && !canEditSale) toast('You do not have permission to edit return invoices.',1);
+        else if(autoEdit && pastRet) toast('Past-dated return notes can only be edited by an admin account.',1);
         showReturnView();
       }
     }else{
@@ -428,8 +431,9 @@ function showReturnView(){
   $('#step-view-return').hidden=false;
 
   var pastRet=!isAdmin && serverToday && inv && inv.date && inv.date<serverToday;
-  if($('#vr-edit')) $('#vr-edit').hidden=pastRet;
-  if($('#vr-cancel')) $('#vr-cancel').hidden=pastRet;
+  var allowEditRet=canEditSale && !pastRet;
+  if($('#vr-edit')) $('#vr-edit').hidden=!allowEditRet;
+  if($('#vr-cancel')) $('#vr-cancel').hidden=!allowEditRet;
 
   $('#vr-title').textContent='Return Note: '+inv.invoice;
   $('#vr-info').innerHTML=
@@ -450,6 +454,10 @@ function showReturnView(){
 
 function enterEditModeForReturn(){
   if(!inv || !inv.is_return) return;
+  if(!canEditSale){
+    toast('You do not have permission to edit return invoices.',1);
+    return;
+  }
   if(!isAdmin && serverToday && inv.date && inv.date<serverToday){
     toast('Only admin accounts can edit past-dated return notes.',1);
     return;
