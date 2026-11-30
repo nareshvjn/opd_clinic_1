@@ -14,11 +14,10 @@ if not is_admin:
         if frappe.db.exists("Has Role", {"parent": user, "role": r}):
             is_admin = True
 ok = is_admin
-for r in ["Physician", "Nursing User"]:
-    if frappe.db.exists("Has Role", {"parent": user, "role": r}):
-        ok = True
+if not ok and frappe.db.exists("Has Role", {"parent": user, "role": "Physician"}):
+    ok = True
 if not ok:
-    frappe.throw("You don't have access to consultations.")
+    frappe.throw("Only doctors can access consultations.")
 
 def names(dt, limit=500):
     out = []

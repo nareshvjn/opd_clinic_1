@@ -1155,8 +1155,36 @@ function save(complete){
 $('#draft').onclick=function(){save(false)};
 $('#complete').onclick=function(){save(true)};
 
-if(!A&&!P&&!E){$('#pn').textContent='No patient selected';msg('Open this page with the Start consultation button on the doctor desk.')}
-else call('enc_load',{appointment:A,patient:P,encounter:E}).then(init).catch(function(e){$('#pn').textContent='Could not open consultation';msg(e.message)});
+function startConsultation(){
+  if(!A&&!P&&!E){$('#pn').textContent='No patient selected';msg('Open this page with the Start consultation button on the doctor desk.')}
+  else call('enc_load',{appointment:A,patient:P,encounter:E}).then(init).catch(function(e){$('#pn').textContent='Could not open consultation';msg(e.message)});
+}
+
+fetch('/api/method/user_profile',{headers:{Accept:'application/json'},credentials:'same-origin',cache:'no-store'})
+  .then(function(r){
+    if(r.status===401||r.status===403){
+      window.location.replace('/login?redirect-to='+encodeURIComponent(location.pathname+location.search));
+      return null;
+    }
+    return r.json().catch(function(){return {}}).then(function(j){return j.message||null});
+  })
+  .then(function(profile){
+    if(profile===null) return;
+    if(!profile||!profile.logged_in){
+      window.location.replace('/login?redirect-to='+encodeURIComponent(location.pathname+location.search));
+      return;
+    }
+    var perms=profile.permissions||{};
+    var roles=profile.roles||[];
+    var canConsult=!!(profile.is_admin||perms.consultation||roles.indexOf('Physician')!==-1||roles.indexOf('Healthcare Administrator')!==-1||roles.indexOf('System Manager')!==-1||profile.user==='Administrator');
+    if(!canConsult){
+      $('#pn').textContent='Access restricted';
+      msg('Only doctors can access consultations.');
+      return;
+    }
+    startConsultation();
+  })
+  .catch(function(){ startConsultation(); });
 
 window.addEventListener('pageshow',function(ev){if(ev.persisted||(invWatcher&&(!INV||INV.docstatus!==1))){invWatcher=false;refreshInvoiceState()}});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&invWatcher){invWatcher=false;refreshInvoiceState()}});

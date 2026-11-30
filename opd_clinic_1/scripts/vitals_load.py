@@ -23,6 +23,10 @@ if not ok:
 if not ok:
     frappe.throw("You don't have access to vitals.")
 
+can_consult = is_admin
+if not can_consult and frappe.db.exists("Has Role", {"parent": user, "role": "Physician"}):
+    can_consult = True
+
 f = frappe.form_dict
 appt_id = (f.get("appointment") or "").strip()
 patient_id = (f.get("patient") or "").strip()
@@ -161,6 +165,7 @@ frappe.response["message"] = {
     "vitals": current_vs,
     "history": history,
     "is_admin": is_admin,
+    "can_consult": can_consult,
     "today": str(frappe.utils.today()),
     "csrf": token
 }

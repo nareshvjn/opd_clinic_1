@@ -263,6 +263,7 @@ var q=new URLSearchParams(location.search),
     currentVitalsId='',
     recordsMap={},
     isAdmin=false,
+    canConsult=false,
     serverToday='';
 
 var VK=['temperature','pulse','bp_systolic','bp_diastolic','respiratory_rate','height','weight'];
@@ -376,9 +377,10 @@ function applyReadOnlyState(vDate){
   VK.forEach(function(k){ $('#v-'+k).readOnly = isPast; });
   $('#v-note').readOnly = isPast;
   $('#btn-save').disabled = isPast;
-  $('#btn-save-consult').disabled = isPast;
+  $('#btn-save-consult').disabled = isPast || !canConsult;
   $('#btn-save').hidden = isPast;
-  $('#btn-save-consult').hidden = isPast;
+  $('#btn-save').classList.toggle('go', !canConsult);
+  $('#btn-save-consult').hidden = isPast || !canConsult;
   if(isPast){
     showMsg('Past-dated vitals are read-only. Only admin accounts can record or modify past vitals.');
   }
@@ -428,6 +430,7 @@ $('#btn-clear-new').onclick = clearToNew;
 
 function save(thenConsult){
   showMsg('');
+  var goConsult = !!(thenConsult && canConsult);
   var bSave=$('#btn-save'),bCons=$('#btn-save-consult');
   bSave.disabled=bCons.disabled=true;
   var vObj=getPayload();
@@ -440,7 +443,7 @@ function save(thenConsult){
     var isUpdate = !!currentVitalsId;
     currentVitalsId = r.vitals;
     showMsg(isUpdate ? 'Vitals updated successfully!' : 'Vitals saved successfully!', true);
-    if(thenConsult){
+    if(goConsult){
       var qStr='patient='+encodeURIComponent(P)+'&appointment='+encodeURIComponent(A)+(D?'&practitioner='+encodeURIComponent(D):'');
       window.location.href='/consultation?'+qStr;
     } else {
@@ -462,6 +465,7 @@ function init(){
   call('vitals_load',{appointment:A,patient:P,practitioner:D,vitals_id:V}).then(function(r){
     csrf=r.csrf||csrf;
     isAdmin=!!r.is_admin;
+    canConsult=!!r.can_consult;
     serverToday=r.today||'';
     window._apptDate=(r.appointment&&r.appointment.date)||'';
     P=r.patient.id;

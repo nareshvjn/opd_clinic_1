@@ -42,7 +42,8 @@ else:
                 break
 
     can_registration = True
-    can_doctor_desk = is_admin or ("Physician" in roles)
+    can_consultation = is_admin or ("Physician" in roles)
+    can_doctor_desk = can_consultation or ("Nursing User" in roles)
 
     # Matches ph_dash.py access rules for /pharmacy-home
     can_pharmacy = has_sys
@@ -82,6 +83,7 @@ else:
             "dashboard": can_dash,
             "registration": can_registration,
             "doctor_desk": can_doctor_desk,
+            "consultation": can_consultation,
             "pharmacy": can_pharmacy,
             "sales": can_sales,
             "erpnext": can_erpnext
