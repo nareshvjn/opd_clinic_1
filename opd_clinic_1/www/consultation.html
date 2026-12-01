@@ -142,6 +142,7 @@ html,body{height:auto!important;min-height:100%!important;overflow-y:auto!import
 #en .ac-item mark{background:#fff3b0;color:inherit;padding:0 1px;border-radius:2px;font-weight:800}
 #en .ac-sub{font-size:.75rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42%}
 #en .ac-empty{padding:9px 10px;font-size:.84rem;color:var(--err);font-weight:600}
+#en #meds .ac-empty{color:var(--mute)}
 #en input.bad-med{border-color:var(--err)!important;background:#fff8f8!important}
 #en .med-err{margin-top:4px;font-size:.78rem;font-weight:600;color:var(--err)}
 #en .med button.rm{height:38px;padding:0 14px;border:1.5px solid var(--err);background:#fff;color:var(--err);border-radius:8px;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -594,35 +595,23 @@ function syncMedValidity(row,idx){
   if(!row)return true;
   var mr=M[idx],inp=row.querySelector('input[data-f="drug"]'),err=row.querySelector('.med-err');
   var raw=(mr&&mr.drug||'').trim();
-  if(!raw){
-    if(inp)inp.classList.remove('bad-med');
-    if(err){err.hidden=true;err.textContent=''}
-    return true;
-  }
+  if(inp)inp.classList.remove('bad-med');
+  if(err){err.hidden=true;err.textContent=''}
+  if(!raw)return true;
   var canon=findExactMed(raw);
   if(canon){
     mr.drug=canon;
     if(!mr.form&&MF[canon])mr.form=MF[canon];
     if(inp&&inp.value!==canon)inp.value=canon;
-    if(inp)inp.classList.remove('bad-med');
-    if(err){err.hidden=true;err.textContent=''}
-    return true;
   }
-  if(inp)inp.classList.add('bad-med');
-  if(err){
-    err.textContent='Not in medication list — select an existing medication (new ones cannot be added).';
-    err.hidden=false;
-  }
-  return false;
+  return true;
 }
 function validateAllMeds(){
   var rows=document.querySelectorAll('#en #meds .med');
-  var firstBad=null;
   for(var i=0;i<M.length;i++){
-    var ok=syncMedValidity(rows[i],i);
-    if(!ok&&!firstBad)firstBad={row:rows[i],name:(M[i].drug||'').trim()};
+    syncMedValidity(rows[i],i);
   }
-  return firstBad;
+  return null;
 }
 function renderMeds(){
   var box=$('#meds');
@@ -633,7 +622,7 @@ function renderMeds(){
       '<div class="med-row">'+
         '<div><label>Medicine</label>'+
           '<div class="med-ac">'+
-            '<input type="search" data-i="'+i+'" data-f="drug" value="'+esc(m.drug)+'" placeholder="Search medicine..." autocomplete="off" aria-autocomplete="list">'+
+            '<input type="search" data-i="'+i+'" data-f="drug" value="'+esc(m.drug)+'" placeholder="Search or type medicine..." autocomplete="off" aria-autocomplete="list">'+
             '<div class="ac-list" hidden></div>'+
           '</div>'+
           '<div class="med-err" hidden></div>'+
@@ -654,7 +643,7 @@ function openMedAc(inp){
   var hits=fuzzyFilter(inp.value,L.medications,MEDM,20);
   row._acIdx=hits.length?0:-1;
   closeAllAc(ac);
-  renderAcList(ac,hits,inp.value,'No matching medication in list',row._acIdx);
+  renderAcList(ac,hits,inp.value,'Not in medication list — will be added to this prescription only',row._acIdx);
 }
 function pickMedAc(inp,val){
   var i=+inp.dataset.i,row=inp.closest('.med'),ac=row.querySelector('.ac-list');
@@ -943,13 +932,7 @@ if($('#tpl-save-go'))$('#tpl-save-go').onclick=function(){
   tplMsg('');
   var rawName=($('#tpl-name').value||'').trim();
   if(!rawName){tplMsg('Enter a template name.',true);$('#tpl-name').focus();return}
-  var badMed=validateAllMeds();
-  if(badMed){
-    tplMsg('Medication "'+badMed.name+'" is not in the medication list. Please select an existing medication.',true);
-    var badInp=badMed.row&&badMed.row.querySelector('input[data-f="drug"]');
-    if(badInp)badInp.focus();
-    return;
-  }
+  validateAllMeds();
   var cleanDrugs=M.filter(function(m){return (m.drug||'').trim()});
   var noteVal=($('#notes').value||'').trim();
   if(!T.sym.length&&!T.dx.length&&!cleanDrugs.length&&!T.lab.length&&!noteVal){
@@ -1120,13 +1103,7 @@ function learn(){
   renderTags('sym');renderTags('dx');renderMeds()
 }
 function save(complete){
-  var badMed=validateAllMeds();
-  if(badMed){
-    msg('Medication "'+badMed.name+'" is not available in the medication list. Please select an existing medication.');
-    var badInp=badMed.row&&badMed.row.querySelector('input[data-f="drug"]');
-    if(badInp)badInp.focus();
-    return;
-  }
+  validateAllMeds();
   if((L.labs||[]).length){
     var badLab='';
     T.lab=T.lab.map(function(x){var c=findExactLab(x);if(!c&&!badLab)badLab=x;return c||x});

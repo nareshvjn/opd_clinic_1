@@ -81,7 +81,8 @@ for e in encs:
     doc = frappe.get_doc("Patient Encounter", e.name)
     drugs = []
     for x in doc.drug_prescription:
-        item = resolve_item(x.drug_code)
+        drug_label = (x.drug_code or x.get("drug_name") or x.get("medication") or "").strip()
+        item = resolve_item(x.drug_code) if x.drug_code else (resolve_item(drug_label) if drug_label else "")
         item_name = ""
         if item:
             item_name = frappe.db.get_value("Item", item, "item_name") or item
@@ -89,7 +90,7 @@ for e in encs:
         units = int(raw)
         if raw > units:
             units += 1
-        drugs.append({"drug": x.drug_code, "item": item, "item_name": item_name,
+        drugs.append({"drug": drug_label, "item": item, "item_name": item_name,
             "dosage": x.dosage or "", "period": x.period or "", "comment": x.comment or "",
             "units": units})
     if not drugs:

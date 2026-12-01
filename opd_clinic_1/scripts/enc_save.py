@@ -174,6 +174,23 @@ enc.set("diagnosis", [])
 for d in diagnoses:
     enc.append("diagnosis", {"diagnosis": d})
 enc.set("drug_prescription", [])
+dp_meta = frappe.get_meta("Drug Prescription")
+has_dp_drug_name = dp_meta.has_field("drug_name")
+has_dp_med = dp_meta.has_field("medication")
+target_dt = "Item"
+try:
+    df_dc = dp_meta.get_field("drug_code")
+    if df_dc and df_dc.options:
+        target_dt = df_dc.options
+except Exception:
+    target_dt = "Item"
+
+meta_med = frappe.get_meta("Medication") if frappe.db.exists("DocType", "Medication") else None
+has_med_name = meta_med.has_field("medication_name") if meta_med else False
+has_item_fld = meta_med.has_field("item") if meta_med else False
+has_item_code_fld = meta_med.has_field("item_code") if meta_med else False
+has_mli_dt = frappe.db.exists("DocType", "Medication Linked Item")
+
 for dr in drugs:
     nm = (dr.get("drug") or "").strip()
     if not nm:
@@ -181,76 +198,74 @@ for dr in drugs:
 
     form = (dr.get("form") or "").strip()
 
-    # 1. Resolve existing Medication strictly (do not create new Medication or Item)
-    meta_med = frappe.get_meta("Medication") if frappe.db.exists("DocType", "Medication") else None
-    has_med_name = meta_med.has_field("medication_name") if meta_med else False
-    has_item_fld = meta_med.has_field("item") if meta_med else False
-    has_item_code_fld = meta_med.has_field("item_code") if meta_med else False
-
+    # 1. Resolve existing Medication if present (do not create new Medication or Item)
     med = None
     if meta_med:
         med = frappe.db.get_value("Medication", nm, "name")
         if not med and has_med_name:
             med = frappe.db.get_value("Medication", {"medication_name": nm}, "name")
 
-    if not med:
-        frappe.throw("Medication '" + nm + "' is not available in the Medication list. Please select an existing medication.")
+    if med:
+        # 2. Resolve linked Item without creating one
+        item_code = None
+        if has_item_fld:
+            item_code = frappe.db.get_value("Medication", med, "item")
+        elif has_item_code_fld:
+            item_code = frappe.db.get_value("Medication", med, "item_code")
+        if not item_code and has_mli_dt:
+            try:
+                item_code = frappe.db.get_value("Medication Linked Item", {"parent": med}, "item")
+            except Exception:
+                item_code = None
+        if not item_code and frappe.db.exists("Item", med):
+            item_code = frappe.db.get_value("Item", med, "name")
+        if not item_code and frappe.db.exists("Item", nm):
+            item_code = frappe.db.get_value("Item", nm, "name")
+        if not item_code:
+            try:
+                item_code = frappe.db.get_value("Item", {"item_name": med}, "name") or frappe.db.get_value("Item", {"item_code": nm}, "name")
+            except Exception:
+                item_code = None
 
-    # 2. Resolve linked Item without creating one
-    item_code = None
-    if has_item_fld:
-        item_code = frappe.db.get_value("Medication", med, "item")
-    elif has_item_code_fld:
-        item_code = frappe.db.get_value("Medication", med, "item_code")
-    if not item_code and frappe.db.exists("DocType", "Medication Linked Item"):
-        try:
-            item_code = frappe.db.get_value("Medication Linked Item", {"parent": med}, "item")
-        except Exception:
-            item_code = None
-    if not item_code and frappe.db.exists("Item", med):
-        item_code = frappe.db.get_value("Item", med, "name")
-    if not item_code and frappe.db.exists("Item", nm):
-        item_code = frappe.db.get_value("Item", nm, "name")
-    if not item_code:
-        try:
-            item_code = frappe.db.get_value("Item", {"item_name": med}, "name") or frappe.db.get_value("Item", {"item_code": nm}, "name")
-        except Exception:
-            item_code = None
+        if not form:
+            try:
+                form = frappe.db.get_value("Medication", med, "dosage_form") or ""
+            except Exception:
+                pass
+        if not form:
+            first_form = frappe.get_all("Dosage Form", fields=["name"], limit=1)
+            form = first_form[0].name if first_form else "Tablet"
 
-    # 3. Dosage form
-    if not form and med:
-        try:
-            form = frappe.db.get_value("Medication", med, "dosage_form") or ""
-        except Exception:
-            pass
-    if not form:
-        first_form = frappe.get_all("Dosage Form", fields=["name"], limit=1)
-        if first_form:
-            form = first_form[0].name
+        if target_dt == "Medication":
+            final_code = med
         else:
-            form = "Tablet"
+            final_code = item_code
+            if not final_code or not frappe.db.exists(target_dt, final_code):
+                frappe.throw("Medication '" + med + "' does not have a linked " + target_dt + ".")
 
-    # 4. Target field linking for Drug Prescription.drug_code
-    target_dt = "Item"
-    try:
-        df = frappe.get_meta("Drug Prescription").get_field("drug_code")
-        if df and df.options:
-            target_dt = df.options
-    except Exception:
-        target_dt = "Item"
-
-    if target_dt == "Medication":
-        final_code = med
+        row = {
+            "drug_code": final_code,
+            "dosage_form": form,
+            "comment": dr.get("comment") or ""
+        }
+        if has_dp_med:
+            row["medication"] = med
     else:
-        final_code = item_code
-        if not final_code or not frappe.db.exists(target_dt, final_code):
-            frappe.throw("Medication '" + med + "' does not have a linked " + target_dt + ".")
+        # Custom / unlisted medicine: store directly on this prescription without adding to Medication or Item
+        if not form:
+            if frappe.db.exists("Dosage Form", "Tablet"):
+                form = "Tablet"
+            else:
+                first_form = frappe.get_all("Dosage Form", fields=["name"], limit=1)
+                form = first_form[0].name if first_form else "Tablet"
 
-    row = {
-        "drug_code": final_code,
-        "dosage_form": form,
-        "comment": dr.get("comment") or ""
-    }
+        row = {
+            "dosage_form": form,
+            "comment": dr.get("comment") or ""
+        }
+        if has_dp_drug_name:
+            row["drug_name"] = nm
+
     if dr.get("dosage"):
         row["dosage"] = dr.get("dosage")
     if dr.get("period"):

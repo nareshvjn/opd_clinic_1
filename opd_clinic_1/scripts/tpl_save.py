@@ -97,9 +97,8 @@ for dr in (raw_drugs or []):
                 med = frappe.db.get_value("Medication Linked Item", {"item": dname}, "parent")
             except Exception:
                 med = None
-        if not med:
-            frappe.throw("Medication '" + dname + "' is not available in the Medication list. Please select an existing medication.")
-        dname = med
+        if med:
+            dname = med
     dk = dname.lower()
     if dk in seen_drugs:
         continue

@@ -97,7 +97,7 @@ if enc_id and frappe.db.exists("Patient Encounter", enc_id):
         "comment": e.encounter_comment or "",
         "symptoms": [x.complaint for x in e.symptoms],
         "diagnosis": [x.diagnosis for x in e.diagnosis],
-        "drugs": [{"drug": x.drug_code, "form": x.dosage_form or "", "dosage": x.dosage or "",
+        "drugs": [{"drug": (x.drug_code or x.get("drug_name") or x.get("medication") or ""), "form": x.dosage_form or "", "dosage": x.dosage or "",
                    "period": x.period or "", "comment": x.comment or ""} for x in e.drug_prescription],
         "labs": [x.lab_test_code for x in e.lab_test_prescription],
     }
@@ -114,7 +114,7 @@ elif appt_id:
             "comment": e.encounter_comment or "",
             "symptoms": [x.complaint for x in e.symptoms],
             "diagnosis": [x.diagnosis for x in e.diagnosis],
-            "drugs": [{"drug": x.drug_code, "form": x.dosage_form or "", "dosage": x.dosage or "",
+            "drugs": [{"drug": (x.drug_code or x.get("drug_name") or x.get("medication") or ""), "form": x.dosage_form or "", "dosage": x.dosage or "",
                        "period": x.period or "", "comment": x.comment or ""} for x in e.drug_prescription],
             "labs": [x.lab_test_code for x in e.lab_test_prescription],
         }
