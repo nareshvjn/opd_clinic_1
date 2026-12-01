@@ -163,22 +163,6 @@
   #db .bill-card.status-part{border-left:5px solid var(--warn)}
   #db .bill-card.status-return{border-left:5px solid #6b7280;background:#fafcfb}
 
-  @media(max-width:540px){
-    #db .top{flex-direction:column;align-items:stretch}
-    #db .metrics-grid{grid-template-columns:1fr 1fr}
-  }
-</style>
-
-<a href="/pharmacy" class="back-link">&#8592; Back to Pharmacy</a>
-
-<div class="top">
-  <div>
-    <h1>📑 Distributor Bills &amp; Ledger</h1>
-    <div id="supplier-name" style="font-size:.85rem;color:#d8efe4;margin-top:2px">Track purchase invoices, credit notes &amp; payments</div>
-  </div>
-  <a href="/new-purchase" class="btn go">+ New Purchase</a>
-</div>
-
   #db .badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:.75rem;font-weight:700;text-transform:uppercase}
   #db .badge.paid{background:#dcfce7;color:#15803d}
   #db .badge.unpaid{background:#fee2e2;color:#b91c1c}
@@ -196,6 +180,11 @@
   #db .b-pending.ok{color:#15803d}
 
   #db .actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+
+  @media(max-width:540px){
+    #db .top{flex-direction:column;align-items:stretch}
+    #db .metrics-grid{grid-template-columns:1fr 1fr}
+  }
 </style>
 
 <a href="/pharmacy#purchase" class="back-link">&#8592; Back to Pharmacy</a>
@@ -203,7 +192,7 @@
 <div class="top">
   <div>
     <h1 id="dist-name">Loading distributor...</h1>
-    <p class="hint" id="dist-sub">Purchase invoices & payment records</p>
+    <p class="hint" id="dist-sub" style="color:#d8efe4">Purchase invoices &amp; payment records</p>
   </div>
   <a id="btn-new-pur" href="/new-purchase" class="btn go">+ New purchase</a>
 </div>

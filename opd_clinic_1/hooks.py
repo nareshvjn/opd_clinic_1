@@ -4,7 +4,6 @@ app_publisher = "Naresh"
 app_description = "opd"
 app_email = "naresh@nkhub.in"
 app_license = "mit"
-app_logo_url = "/files/logo.png"
 
 # Apps
 # ------------------
@@ -15,7 +14,7 @@ app_logo_url = "/files/logo.png"
 # add_to_apps_screen = [
 # 	{
 # 		"name": "opd_clinic_1",
-# 		"logo": "/files/logo.png",
+# 		"logo": "/assets/opd_clinic_1/logo.png",
 # 		"title": "ood_clinic_1",
 # 		"route": "/opd_clinic_1",
 # 		"has_permission": "opd_clinic_1.api.permission.has_app_permission"
@@ -32,11 +31,6 @@ app_include_js = ["/assets/opd_clinic_1/js/pwa.js", "/files/pwa.js"]
 # include js, css files in header of web template
 # web_include_css = "/assets/opd_clinic_1/css/opd_clinic_1.css"
 web_include_js = "/files/pwa.js?v=11"
-
-website_context = {
-	"favicon": "/files/logo.png",
-	"splash_image": "/files/logo.png"
-}
 
 # include custom scss in every website theme (without file extension ".scss")
 # website_theme_scss = "opd_clinic_1/public/scss/website"

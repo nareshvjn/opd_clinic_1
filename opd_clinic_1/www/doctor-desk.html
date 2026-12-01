@@ -354,7 +354,7 @@ $('#list').onchange=function(ev){
   var s=ev.target;if(!s.classList.contains('st'))return;
   if(!data || !data.can_consult || s.disabled) return;
   s.disabled=true;
-  call('desk_set_status',{appointment:s.dataset.id,status:s.value},true)
+  call('desk_status',{appointment:s.dataset.id,status:s.value},true)
     .then(function(){showErr('');load()})
     .catch(function(e){showErr(e.message);load()})};
 function shift(n){var d=new Date($('#d-date').value+'T12:00:00');d.setDate(d.getDate()+n);$('#d-date').value=iso(d);load()}

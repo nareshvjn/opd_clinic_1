@@ -671,8 +671,7 @@
 
       var logo = head.querySelector('img.app-logo, img');
       if (logo) {
-        if (!logo.getAttribute('src')) logo.src = '/files/logo.png';
-        logo.alt = 'Jeevan Healthcare';
+        if (!logo.getAttribute('alt')) logo.alt = 'Jeevan Healthcare';
         var node = logo.parentElement;
         while (node && node !== head) {
           node.style.background = 'transparent';
