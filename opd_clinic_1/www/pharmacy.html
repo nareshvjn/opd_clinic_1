@@ -297,11 +297,20 @@
   }
 
   #ph .top-home-btn:hover{background:rgba(255,255,255,0.3);color:#fff}
+  #ph .ph-bar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  #ph .ph-dash-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.18);border:1.5px solid rgba(255,255,255,0.45);padding:6px 12px;border-radius:8px;color:#fff;text-decoration:none;font-size:.85rem;font-weight:700;white-space:nowrap;flex-shrink:0}
+  #ph .ph-store-lbl{margin:0;font-size:.84rem;color:#fff;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  #ph .ph-store-lbl select{width:auto;display:inline-block;padding:6px 10px;background:#fff;border-radius:6px}
   @media(max-width:540px){
     #ph .g2{grid-template-columns:1fr}
     #ph .top{flex-direction:column;align-items:stretch}
     #ph .action-bar{flex-direction:column}
     #ph .bd-g4{grid-template-columns:1fr 1fr}
+    #ph .ph-bar{flex-wrap:nowrap;gap:8px}
+    #ph .ph-dash-btn{padding:4px 8px;font-size:.74rem;gap:4px;border-radius:6px}
+    #ph .ph-dash-btn svg{width:12px;height:12px;flex-shrink:0}
+    #ph .ph-store-lbl{font-size:.76rem;gap:4px;min-width:0;flex:1;justify-content:flex-end}
+    #ph .ph-store-lbl select{padding:4px 6px;font-size:.76rem;min-width:0;max-width:100%}
   }
 </style>
 
@@ -312,12 +321,12 @@
   <a href="/clinic" class="top-home-btn" style="position:absolute;top:14px;right:16px;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.18);border:1.5px solid rgba(255,255,255,0.45);padding:5px 12px;border-radius:8px;color:#fff;text-decoration:none;font-size:.82rem;font-weight:700;white-space:nowrap">
     🏠 Home
   </a>
-  <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-    <a href="/pharmacy-home" class="top-home-btn" style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.18);border:1.5px solid rgba(255,255,255,0.45);padding:6px 12px;border-radius:8px;color:#fff;text-decoration:none;font-size:.85rem;font-weight:700">
+  <div class="ph-bar">
+    <a href="/pharmacy-home" class="top-home-btn ph-dash-btn">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-      Pharmacy Home
+      Pharmacy Dash
     </a>
-    <label style="margin:0;font-size:.84rem;color:#fff;display:flex;align-items:center;gap:6px">Store: <select id="wh" style="width:auto;display:inline-block;padding:6px 10px;background:#fff;border-radius:6px"></select></label>
+    <label class="ph-store-lbl">Store: <select id="wh"></select></label>
   </div>
 </div>
 
