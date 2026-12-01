@@ -168,6 +168,9 @@
       '.clinic-menu-item.danger{color:#c0392b!important;font-weight:700}' +
       '.clinic-menu-item.danger:hover{background:#fdf0ef;color:#962d22!important}' +
       '/* Webpages only: hide Frappe native logged-in user/avatar menu in nav.navbar (keep Desk untouched) */' +
+      'nav.navbar, nav.navbar > .container, nav.navbar > .container-fluid {' +
+      '  overflow: visible !important;' +
+      '}' +
       'nav.navbar .logged-in, nav.navbar #website-post-login, nav.navbar [data-label="website-post-login"], nav.navbar .dropdown-navbar-user, nav.navbar .nav-avatar {' +
       '  display: none !important;' +
       '}' +
@@ -180,15 +183,23 @@
       '@media(max-width:991.98px){' +
       '  nav.navbar .navbar-collapse { order: 100 !important; }' +
       '}' +
+      '.clinic-ham-wrap {' +
+      '  position: relative !important;' +
+      '  display: inline-flex !important;' +
+      '  align-items: center !important;' +
+      '  order: 99 !important;' +
+      '  margin: 0 0 0 auto !important;' +
+      '  flex-shrink: 0 !important;' +
+      '}' +
       '/* Hamburger menu button transformation (moved to far right on webpages) */' +
-      'nav.navbar .navbar-toggler.clinic-ham-btn, nav.navbar .navbar-toggle.clinic-ham-btn, nav.navbar .btn-navbar-toggle.clinic-ham-btn, nav.navbar button[data-toggle="collapse"].clinic-ham-btn, nav.navbar button[data-bs-toggle="collapse"].clinic-ham-btn {' +
+      'nav.navbar .clinic-ham-btn, nav.navbar .navbar-toggler.clinic-ham-btn, nav.navbar .navbar-toggle.clinic-ham-btn, nav.navbar .btn-navbar-toggle.clinic-ham-btn, nav.navbar button[data-toggle="collapse"].clinic-ham-btn, nav.navbar button[data-bs-toggle="collapse"].clinic-ham-btn {' +
       '  order: 99 !important;' +
       '  border: none !important;' +
       '  outline: none !important;' +
       '  box-shadow: none !important;' +
       '  background: transparent !important;' +
       '  padding: 0 !important;' +
-      '  margin: 0 0 0 auto !important;' +
+      '  margin: 0 !important;' +
       '  width: 38px !important;' +
       '  height: 38px !important;' +
       '  display: inline-flex !important;' +
@@ -196,6 +207,13 @@
       '  justify-content: center !important;' +
       '  flex-shrink: 0 !important;' +
       '  cursor: pointer !important;' +
+      '}' +
+      '.clinic-ham-wrap > #clinic-ham-dropdown-menu {' +
+      '  position: absolute !important;' +
+      '  top: calc(100% + 8px) !important;' +
+      '  right: 0 !important;' +
+      '  left: auto !important;' +
+      '  z-index: 999999 !important;' +
       '}' +
       '/* Hide standard 3-line hamburger children */' +
       '.clinic-ham-btn > *:not(.clinic-ham-avatar-wrap), .clinic-ham-btn .navbar-toggler-icon, .clinic-ham-btn svg:not(.clinic-chevron), .clinic-ham-btn .menu-icon, .clinic-ham-btn .icon-bar {' +
@@ -247,7 +265,7 @@
       '}' +
       '@media(max-width:480px){' +
       '  .clinic-profile-btn .clinic-uname{display:none}' +
-      '  .clinic-profile-dropdown{right:0;max-width:calc(100vw - 24px)}' +
+      '  .clinic-profile-dropdown{right:0;width:min(270px,calc(100vw - 24px))}' +
       '}';
     document.head.appendChild(style);
   }
@@ -322,7 +340,7 @@
   // Update Hamburger Menu in webpage navbar to show user profile pic (never touch Desk)
   function updateHamburgerProfile(profile) {
     if (isDeskPage()) return;
-    var togglers = document.querySelectorAll('nav.navbar .navbar-toggler, nav.navbar button[data-toggle="collapse"], nav.navbar button[data-bs-toggle="collapse"], nav.navbar .navbar-toggle, nav.navbar .btn-navbar-toggle');
+    var togglers = document.querySelectorAll('nav.navbar .navbar-toggler, nav.navbar button[data-toggle="collapse"], nav.navbar button[data-bs-toggle="collapse"], nav.navbar .navbar-toggle, nav.navbar .btn-navbar-toggle, nav.navbar .clinic-ham-btn');
     if (!togglers.length) return;
 
     var userId = profile.user || '';
@@ -332,25 +350,53 @@
 
     for (var i = 0; i < togglers.length; i++) {
       var toggler = togglers[i];
-      if (toggler.getAttribute('data-clinic-ham-applied') === userId) continue;
-      toggler.setAttribute('data-clinic-ham-applied', userId);
+
+      // Wrap toggler in .clinic-ham-wrap positioned at the far right of the navbar container
+      var hamWrap = toggler.closest('.clinic-ham-wrap');
+      if (!hamWrap) {
+        hamWrap = document.createElement('div');
+        hamWrap.className = 'clinic-ham-wrap';
+        hamWrap.setAttribute('data-clinic-ham-wrap', '1');
+        var navParent = toggler.parentNode;
+        if (navParent) {
+          navParent.appendChild(hamWrap);
+          hamWrap.appendChild(toggler);
+        }
+      } else if (hamWrap.parentNode && hamWrap.nextElementSibling) {
+        hamWrap.parentNode.appendChild(hamWrap);
+      }
+
+      // Prevent Bootstrap collapse from opening when clicking our custom menu icon
+      if (toggler.hasAttribute('data-toggle')) {
+        toggler.setAttribute('data-clinic-orig-toggle', toggler.getAttribute('data-toggle'));
+        toggler.removeAttribute('data-toggle');
+      }
+      if (toggler.hasAttribute('data-bs-toggle')) {
+        toggler.setAttribute('data-clinic-orig-bstoggle', toggler.getAttribute('data-bs-toggle'));
+        toggler.removeAttribute('data-bs-toggle');
+      }
 
       toggler.classList.add('clinic-ham-btn');
       toggler.setAttribute('title', name + ' (' + email + ')');
 
-      var wrap = toggler.querySelector('.clinic-ham-avatar-wrap');
-      if (!wrap) {
-        wrap = document.createElement('span');
-        wrap.className = 'clinic-ham-avatar-wrap';
-        toggler.appendChild(wrap);
+      if (toggler.getAttribute('data-clinic-ham-applied') !== userId) {
+        toggler.setAttribute('data-clinic-ham-applied', userId);
+
+        var wrap = toggler.querySelector('.clinic-ham-avatar-wrap');
+        if (!wrap) {
+          wrap = document.createElement('span');
+          wrap.className = 'clinic-ham-avatar-wrap';
+          toggler.appendChild(wrap);
+        }
+
+        if (profile.user_image) {
+          wrap.innerHTML = '<img class="clinic-ham-avatar" src="' + profile.user_image + '" alt="' + name + '" onerror="this.outerHTML=\'<span class=\\\'clinic-ham-avatar clinic-ham-initial\\\'>' + initial + '</span>\'">';
+        } else {
+          wrap.innerHTML = '<span class="clinic-ham-avatar clinic-ham-initial">' + initial + '</span>';
+        }
       }
 
-      if (profile.user_image) {
-        wrap.innerHTML = '<img class="clinic-ham-avatar" src="' + profile.user_image + '" alt="' + name + '" onerror="this.outerHTML=\'<span class=\\\'clinic-ham-avatar clinic-ham-initial\\\'>' + initial + '</span>\'">';
-      } else {
-        wrap.innerHTML = '<span class="clinic-ham-avatar clinic-ham-initial">' + initial + '</span>';
-      }
-
+      toggler._clinicProfile = profile;
       if (!toggler.getAttribute('data-clinic-ham-listener')) {
         toggler.setAttribute('data-clinic-ham-listener', 'true');
 
@@ -367,20 +413,25 @@
           if (pop) pop.remove();
           document.querySelectorAll('.clinic-profile-slot.open').forEach(function(s) { s.classList.remove('open'); });
 
+          var curProfile = this._clinicProfile || profile;
           pop = document.createElement('div');
           pop.id = 'clinic-ham-dropdown-menu';
           pop.className = 'clinic-profile-dropdown';
           pop.setAttribute('data-open', 'true');
           pop.style.display = 'block';
-          pop.innerHTML = buildDropdownHTML(profile);
+          pop.innerHTML = buildDropdownHTML(curProfile);
 
-          var rect = this.getBoundingClientRect();
-          pop.style.position = 'fixed';
-          pop.style.top = (rect.bottom + 8) + 'px';
-          pop.style.right = Math.max(10, window.innerWidth - rect.right) + 'px';
-          pop.style.zIndex = '999999';
-
-          document.body.appendChild(pop);
+          var host = this.closest('.clinic-ham-wrap');
+          if (host) {
+            host.appendChild(pop);
+          } else {
+            var rect = this.getBoundingClientRect();
+            pop.style.position = 'absolute';
+            pop.style.top = (rect.bottom + (window.pageYOffset || document.documentElement.scrollTop || 0) + 8) + 'px';
+            pop.style.right = Math.max(10, window.innerWidth - rect.right) + 'px';
+            pop.style.zIndex = '999999';
+            document.body.appendChild(pop);
+          }
         };
       }
     }
@@ -412,6 +463,8 @@
   function applyProfile(profile) {
     if (isDeskPage() || !profile || !profile.logged_in) return;
 
+    ensureProfileStyles();
+
     // 1. Transform Hamburger Menu in webpage navbar
     updateHamburgerProfile(profile);
 
@@ -422,7 +475,7 @@
       if (fl) fl.remove();
       renderProfileSlot(slot, profile);
     } else {
-      var hasNavbarToggler = document.querySelector('nav.navbar .navbar-toggler, nav.navbar button[data-toggle="collapse"], nav.navbar button[data-bs-toggle="collapse"], nav.navbar .navbar-toggle, nav.navbar .btn-navbar-toggle');
+      var hasNavbarToggler = document.querySelector('nav.navbar .navbar-toggler, nav.navbar button[data-toggle="collapse"], nav.navbar button[data-bs-toggle="collapse"], nav.navbar .navbar-toggle, nav.navbar .btn-navbar-toggle, nav.navbar .clinic-ham-btn');
       if (!hasNavbarToggler) {
         var fl = document.getElementById('clinic-floating-profile');
         if (!fl && document.body) {
@@ -439,12 +492,42 @@
     if (oldLogout) oldLogout.remove();
   }
 
-  // Remove profile UI for guest
+  // Remove profile UI for guest and restore native navbar / ham menu
   function removeProfile() {
     var fl = document.getElementById('clinic-floating-profile');
     if (fl) fl.remove();
     var pop = document.getElementById('clinic-ham-dropdown-menu');
     if (pop) pop.remove();
+
+    document.querySelectorAll('.clinic-ham-btn').forEach(function(btn) {
+      btn.classList.remove('clinic-ham-btn');
+      btn.removeAttribute('data-clinic-ham-applied');
+      btn.removeAttribute('data-clinic-ham-listener');
+      btn.onclick = null;
+      var origT = btn.getAttribute('data-clinic-orig-toggle');
+      if (origT) {
+        btn.setAttribute('data-toggle', origT);
+        btn.removeAttribute('data-clinic-orig-toggle');
+      }
+      var origBsT = btn.getAttribute('data-clinic-orig-bstoggle');
+      if (origBsT) {
+        btn.setAttribute('data-bs-toggle', origBsT);
+        btn.removeAttribute('data-clinic-orig-bstoggle');
+      }
+      var avatarWrap = btn.querySelector('.clinic-ham-avatar-wrap');
+      if (avatarWrap) avatarWrap.remove();
+    });
+
+    document.querySelectorAll('.clinic-ham-wrap').forEach(function(hw) {
+      var parent = hw.parentNode;
+      if (parent) {
+        while (hw.firstChild) parent.insertBefore(hw.firstChild, hw);
+        hw.remove();
+      }
+    });
+
+    var st = document.getElementById('clinic-profile-styles');
+    if (st) st.remove();
   }
 
   // Apply Emerald & Gold Clinic Theme on /login
@@ -722,7 +805,7 @@
     }
   }
 
-  // Mount or Update Profile (webpages only; Desk keeps native header/menu)
+  // Mount or Update Profile (webpages only; Desk and Guests keep native header/menu)
   function ensureUserProfile() {
     if (isDeskPage()) return;
     if (/^\/login\/?$/.test(window.location.pathname)) {
@@ -730,7 +813,13 @@
       return;
     }
 
-    ensureProfileStyles();
+    var cookieUid = getCookie('user_id');
+    var frappeUser = (window.frappe && ((frappe.session && frappe.session.user) || frappe.session_user)) || '';
+    if (cookieUid === 'Guest' || (!cookieUid && frappeUser === 'Guest')) {
+      try { sessionStorage.removeItem('clinic_user_profile'); } catch(e) {}
+      removeProfile();
+      return;
+    }
 
     // 1. Check cached profile in sessionStorage (instant synchronous execution)
     var cached = null;
