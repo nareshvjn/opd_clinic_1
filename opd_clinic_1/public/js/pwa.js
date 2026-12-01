@@ -50,6 +50,15 @@
     navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function() {});
   }
 
+  function isDeskPage() {
+    try {
+      var p = window.location.pathname || '';
+      if (/^\/(app|desk)(\/|$)/.test(p)) return true;
+      if (document.body && (document.body.classList.contains('frappe-desk') || !!document.querySelector('header.navbar .dropdown-navbar-user, #page-desktop, .desk-sidebar'))) return true;
+    } catch (e) {}
+    return false;
+  }
+
   function isStandaloneMode() {
     try {
       return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
@@ -158,19 +167,34 @@
       '.clinic-menu-divider{height:1px;background:#eef3f0;margin:4px 0}' +
       '.clinic-menu-item.danger{color:#c0392b!important;font-weight:700}' +
       '.clinic-menu-item.danger:hover{background:#fdf0ef;color:#962d22!important}' +
-      '/* Hamburger menu button transformation */' +
-      '.navbar-toggler.clinic-ham-btn, .navbar-toggle.clinic-ham-btn, button[data-toggle="collapse"].clinic-ham-btn, button[data-bs-toggle="collapse"].clinic-ham-btn {' +
+      '/* Webpages only: hide Frappe native logged-in user/avatar menu in nav.navbar (keep Desk untouched) */' +
+      'nav.navbar .logged-in, nav.navbar #website-post-login, nav.navbar [data-label="website-post-login"], nav.navbar .dropdown-navbar-user, nav.navbar .nav-avatar {' +
+      '  display: none !important;' +
+      '}' +
+      'nav.navbar .navbar-brand {' +
+      '  order: 1 !important;' +
+      '}' +
+      'nav.navbar .navbar-collapse {' +
+      '  order: 2 !important;' +
+      '}' +
+      '@media(max-width:991.98px){' +
+      '  nav.navbar .navbar-collapse { order: 100 !important; }' +
+      '}' +
+      '/* Hamburger menu button transformation (moved to far right on webpages) */' +
+      'nav.navbar .navbar-toggler.clinic-ham-btn, nav.navbar .navbar-toggle.clinic-ham-btn, nav.navbar .btn-navbar-toggle.clinic-ham-btn, nav.navbar button[data-toggle="collapse"].clinic-ham-btn, nav.navbar button[data-bs-toggle="collapse"].clinic-ham-btn {' +
+      '  order: 99 !important;' +
       '  border: none !important;' +
       '  outline: none !important;' +
       '  box-shadow: none !important;' +
       '  background: transparent !important;' +
       '  padding: 0 !important;' +
-      '  margin: 0 !important;' +
+      '  margin: 0 0 0 auto !important;' +
       '  width: 38px !important;' +
       '  height: 38px !important;' +
       '  display: inline-flex !important;' +
       '  align-items: center !important;' +
       '  justify-content: center !important;' +
+      '  flex-shrink: 0 !important;' +
       '  cursor: pointer !important;' +
       '}' +
       '/* Hide standard 3-line hamburger children */' +
@@ -295,9 +319,10 @@
     }
   }
 
-  // Update Hamburger Menu in navbar to show user profile pic
+  // Update Hamburger Menu in webpage navbar to show user profile pic (never touch Desk)
   function updateHamburgerProfile(profile) {
-    var togglers = document.querySelectorAll('.navbar-toggler, button[data-toggle="collapse"], button[data-bs-toggle="collapse"], .navbar-toggle, .btn-navbar-toggle');
+    if (isDeskPage()) return;
+    var togglers = document.querySelectorAll('nav.navbar .navbar-toggler, nav.navbar button[data-toggle="collapse"], nav.navbar button[data-bs-toggle="collapse"], nav.navbar .navbar-toggle, nav.navbar .btn-navbar-toggle');
     if (!togglers.length) return;
 
     var userId = profile.user || '';
@@ -383,11 +408,11 @@
     });
   }
 
-  // Apply profile to UI
+  // Apply profile to UI (webpages only)
   function applyProfile(profile) {
-    if (!profile || !profile.logged_in) return;
+    if (isDeskPage() || !profile || !profile.logged_in) return;
 
-    // 1. Transform Hamburger Menu in navbar
+    // 1. Transform Hamburger Menu in webpage navbar
     updateHamburgerProfile(profile);
 
     // 2. Custom header slot or floating slot
@@ -397,7 +422,7 @@
       if (fl) fl.remove();
       renderProfileSlot(slot, profile);
     } else {
-      var hasNavbarToggler = document.querySelector('.navbar-toggler, .navbar-toggle');
+      var hasNavbarToggler = document.querySelector('nav.navbar .navbar-toggler, nav.navbar button[data-toggle="collapse"], nav.navbar button[data-bs-toggle="collapse"], nav.navbar .navbar-toggle, nav.navbar .btn-navbar-toggle');
       if (!hasNavbarToggler) {
         var fl = document.getElementById('clinic-floating-profile');
         if (!fl && document.body) {
@@ -697,8 +722,9 @@
     }
   }
 
-  // Mount or Update Profile
+  // Mount or Update Profile (webpages only; Desk keeps native header/menu)
   function ensureUserProfile() {
+    if (isDeskPage()) return;
     if (/^\/login\/?$/.test(window.location.pathname)) {
       ensureLoginTheme();
       return;
