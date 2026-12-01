@@ -41,8 +41,8 @@ login_required: 1
   flex-wrap:wrap;
   gap:16px;
 }
-#cd .title-grp h1{font-size:1.55rem;font-weight:900;margin:0 0 4px;color:#fff;letter-spacing:-0.01em}
-#cd .title-grp p{color:rgba(255,255,255,0.85);margin:0;font-size:.9rem}
+#cd .title-grp h1{font-size:1.3rem;line-height:1.22;font-weight:900;margin:0 0 4px;color:#fff;letter-spacing:-0.01em}
+#cd .title-grp p{color:rgba(255,255,255,0.85);margin:0;font-size:.86rem}
 
 #cd .nav-btns{
   display:flex;
@@ -338,7 +338,9 @@ login_required: 1
 }
 @media(max-width:560px){
   #cd .kpi-grid{grid-template-columns:1fr}
-  #cd .header{padding:16px 14px}
+  #cd .header{padding:14px 12px;gap:12px}
+  #cd .title-grp h1{font-size:clamp(.92rem,4vw,1.08rem);line-height:1.25}
+  #cd .title-grp p{font-size:.8rem;line-height:1.35}
   #cd .nav-btns{flex-wrap:nowrap;gap:6px}
   #cd .nav-btns .nav-btn{flex:1 1 0;min-width:0;justify-content:center;padding:7px 6px;font-size:.75rem;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #cd .nav-btns .nav-btn svg{width:13px;height:13px;flex-shrink:0}
@@ -347,9 +349,9 @@ login_required: 1
 
 <!-- Header Banner -->
 <div class="header">
-  <div style="width:100%;display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+  <div style="width:100%;display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
     <div class="title-grp" style="min-width:0;flex:1">
-      <h1>📊 Clinic Performance Dashboard</h1>
+      <h1>📊 Clinic<br>Performance Dashboard</h1>
       <p id="sub-title">Real-time overview of patients, consultations, pharmacy sales, and profits</p>
     </div>
     <a href="/clinic" class="nav-btn" style="padding:5px 12px;font-size:.82rem;border-radius:8px;flex-shrink:0;white-space:nowrap">🏠 Home</a>
