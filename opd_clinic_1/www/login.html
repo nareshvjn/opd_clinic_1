@@ -1,0 +1,641 @@
+---
+title: Sign In
+route: login
+published: 1
+show_title: 0
+full_width: 1
+---
+<div id="jh-login">
+<style>
+  #jh-login *{box-sizing:border-box}
+  #jh-login{
+    --ink:#11281e;
+    --ink-soft:#3d584b;
+    --mute:#637b6f;
+    --line:#d2e2da;
+    --brand:#125c3a;
+    --brand-dark:#0a2e1e;
+    --brand-mid:#18754b;
+    --gold:#f1c40f;
+    --gold-soft:#f7dc6f;
+    --err:#b42318;
+    --err-bg:#fef3f2;
+    --err-brd:#fecdca;
+    --ok:#0f5c39;
+    --ok-bg:#ecfdf3;
+    --ok-brd:#abefc6;
+    font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink);
+    min-height:calc(100vh - 140px);
+    padding:28px 16px 52px;
+    background:
+      radial-gradient(960px 500px at 6% 0%,rgba(18,92,58,.14) 0%,transparent 62%),
+      radial-gradient(840px 460px at 96% 100%,rgba(241,196,15,.17) 0%,transparent 58%),
+      linear-gradient(165deg,#ecf5f0 0%,#f8fbf9 52%,#eef4f0 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  #jh-login [hidden]{display:none!important}
+  #jh-login .lg-card{
+    width:100%;
+    max-width:440px;
+    background:#fff;
+    border:1px solid rgba(18,92,58,.14);
+    border-radius:22px;
+    box-shadow:0 24px 60px -16px rgba(13,61,39,.2),0 4px 16px rgba(18,92,58,.06);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+  #jh-login .lg-brand{
+    position:relative;
+    overflow:hidden;
+    background:linear-gradient(155deg,#0a2e1e 0%,#125c3a 56%,#19774c 100%);
+    border-bottom:2px solid rgba(241,196,15,.45);
+    padding:26px 22px 22px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    gap:12px;
+    color:#fff;
+  }
+  #jh-login .lg-brand::before{
+    content:"";
+    position:absolute;
+    width:240px;height:240px;border-radius:50%;
+    border:1.5px solid rgba(241,196,15,.16);
+    top:-90px;right:-75px;pointer-events:none;
+  }
+  #jh-login .lg-brand::after{
+    content:"";
+    position:absolute;
+    width:170px;height:170px;border-radius:50%;
+    background:radial-gradient(circle,rgba(241,196,15,.14) 0%,transparent 70%);
+    bottom:-60px;left:-45px;pointer-events:none;
+  }
+  #jh-login .lg-brand>*{position:relative;z-index:1}
+  #jh-login .lg-logo{
+    width:68px;height:68px;object-fit:contain;display:block;
+    background:rgba(255,255,255,.96);
+    border:2px solid rgba(241,196,15,.65);
+    border-radius:18px;
+    padding:7px;
+    box-shadow:0 10px 24px rgba(0,0,0,.22);
+  }
+  #jh-login .lg-eyebrow{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:4px 12px;border-radius:999px;
+    background:rgba(241,196,15,.16);
+    border:1px solid rgba(241,196,15,.45);
+    color:var(--gold-soft);
+    font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  }
+  #jh-login .lg-brand h1{
+    margin:0;color:#fff;font-size:1.55rem;font-weight:800;line-height:1.2;letter-spacing:-.02em;
+  }
+  #jh-login .lg-brand p{
+    margin:0;color:rgba(255,255,255,.84);font-size:13.5px;font-weight:500;line-height:1.45;max-width:290px;
+  }
+  #jh-login .lg-chips{
+    display:none;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:4px;
+  }
+  #jh-login .lg-chip{
+    font-size:11.5px;font-weight:600;color:#e8f5ee;
+    background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);
+    border-radius:999px;padding:4px 10px;
+  }
+  #jh-login .lg-home{
+    display:inline-flex;align-items:center;gap:5px;margin-top:4px;
+    font-size:12.5px;font-weight:600;color:var(--gold-soft);text-decoration:none;opacity:.92;
+  }
+  #jh-login .lg-home:hover{opacity:1;text-decoration:underline}
+
+  #jh-login .lg-panel{
+    padding:24px 20px 26px;
+    display:flex;flex-direction:column;justify-content:center;gap:18px;
+  }
+  #jh-login .lg-alert{
+    padding:10px 13px;border-radius:12px;font-size:13px;font-weight:600;line-height:1.4;
+    border:1px solid transparent;
+  }
+  #jh-login .lg-alert.err{background:var(--err-bg);border-color:var(--err-brd);color:var(--err)}
+  #jh-login .lg-alert.ok{background:var(--ok-bg);border-color:var(--ok-brd);color:var(--ok)}
+
+  #jh-login .lg-form{display:flex;flex-direction:column;gap:16px}
+  #jh-login .lg-field{display:flex;flex-direction:column;gap:6px}
+  #jh-login .lg-field-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #jh-login label{font-size:13px;font-weight:700;color:#213d30;letter-spacing:.01em;margin:0}
+  #jh-login .lg-link{
+    background:none;border:0;padding:0;font:inherit;font-size:13px;font-weight:600;
+    color:var(--brand);cursor:pointer;text-decoration:none;
+  }
+  #jh-login .lg-link:hover{text-decoration:underline}
+
+  #jh-login .lg-input-wrap{position:relative;width:100%}
+  #jh-login input.lg-input{
+    width:100%;min-height:46px;padding:11px 14px;
+    border:1.5px solid var(--line);border-radius:12px;
+    background:#f8fbf9;color:var(--ink);font-size:15px;font-family:inherit;
+    transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease;
+  }
+  #jh-login input.lg-input.has-eye{padding-right:46px}
+  #jh-login input.lg-input::placeholder{color:#88a095}
+  #jh-login input.lg-input:focus{
+    border-color:var(--brand);background:#fff;
+    box-shadow:0 0 0 4px rgba(18,92,58,.12);outline:none;
+  }
+  #jh-login .lg-eye{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    width:32px;height:32px;border:0;background:transparent;border-radius:8px;
+    display:inline-flex;align-items:center;justify-content:center;
+    color:#4b6b5c;cursor:pointer;padding:0;
+  }
+  #jh-login .lg-eye:hover{color:var(--brand);background:rgba(18,92,58,.06)}
+
+  #jh-login .lg-actions{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+  #jh-login .lg-btn-pri{
+    width:100%;min-height:46px;padding:11px 18px;border:0;border-radius:12px;
+    background:linear-gradient(135deg,#146a44 0%,#0d3d27 100%);
+    color:#fff;font-size:15px;font-weight:700;font-family:inherit;letter-spacing:.01em;
+    cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    box-shadow:0 10px 22px -6px rgba(13,61,39,.45);
+    transition:transform .15s ease,box-shadow .15s ease,filter .15s ease;
+  }
+  #jh-login .lg-btn-pri:hover:not(:disabled){
+    transform:translateY(-1px);filter:brightness(1.06);box-shadow:0 14px 26px -6px rgba(13,61,39,.52);
+  }
+  #jh-login .lg-btn-pri:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:none}
+  #jh-login .lg-btn-sec{
+    width:100%;min-height:44px;padding:10px 16px;border-radius:12px;
+    background:#f4faf6;border:1.5px solid #cfe0d7;color:var(--brand);
+    font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    transition:background-color .15s ease,border-color .15s ease;
+  }
+  #jh-login .lg-btn-sec:hover:not(:disabled){background:#e7f3ec;border-color:#9dc5b0}
+  #jh-login .lg-btn-sec:disabled{opacity:.6;cursor:not-allowed}
+
+  #jh-login .lg-spin{
+    width:17px;height:17px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.35);border-top-color:#fff;
+    animation:lgspin .7s linear infinite;display:inline-block;
+  }
+  @keyframes lgspin{to{transform:rotate(360deg)}}
+
+  #jh-login .lg-otp-box{
+    display:flex;flex-direction:column;gap:10px;
+    background:#f8fbf9;border:1px solid var(--line);border-radius:12px;padding:12px;
+    font-size:13px;color:var(--ink-soft);
+  }
+  #jh-login .lg-otp-box img{max-width:160px;height:auto;border-radius:8px;align-self:center;background:#fff;padding:6px;border:1px solid var(--line)}
+  #jh-login .lg-otp-key{
+    display:flex;flex-wrap:wrap;gap:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:13px;font-weight:700;color:var(--brand-dark);background:#fff;padding:8px 10px;border-radius:8px;border:1px solid var(--line);
+  }
+  #jh-login .lg-foot{text-align:center;font-size:12px;color:#6b8277;margin-top:2px}
+  #jh-login .lg-resend{font-size:13px;color:var(--ink-soft);text-align:center;margin:0}
+
+  @media (min-width:840px){
+    #jh-login{padding:44px 24px 64px}
+    #jh-login .lg-card{
+      max-width:860px;
+      display:grid;
+      grid-template-columns:minmax(300px,.94fr) minmax(350px,1.06fr);
+      align-items:stretch;
+    }
+    #jh-login .lg-brand{
+      padding:40px 32px;
+      border-bottom:none;
+      border-right:1px solid rgba(241,196,15,.22);
+    }
+    #jh-login .lg-chips{display:flex}
+    #jh-login .lg-panel{padding:38px 36px 34px}
+  }
+</style>
+
+<div class="lg-card">
+  <div class="lg-brand">
+    <img class="lg-logo" src="/files/logo.png" alt="Jeevan Healthcare" onerror="this.style.display='none'">
+    <span class="lg-eyebrow">Jeevan Healthcare &amp; Medicals</span>
+    <h1 id="lg-title">Sign In</h1>
+    <p id="lg-subtitle">Welcome! Please sign in to access clinic operations.</p>
+    <div class="lg-chips">
+      <span class="lg-chip">OPD Desk</span>
+      <span class="lg-chip">Pharmacy</span>
+      <span class="lg-chip">Smart Billing</span>
+    </div>
+    <a class="lg-home" href="/">&#8592; Back to Clinic Home</a>
+  </div>
+
+  <div class="lg-panel">
+    <div id="lg-alert" class="lg-alert" role="alert" hidden></div>
+
+    <!-- Sign In View -->
+    <form id="lg-form-signin" class="lg-form" novalidate>
+      <div class="lg-field">
+        <label for="login_email">Email / Mobile / Username</label>
+        <div class="lg-input-wrap">
+          <input type="text" id="login_email" class="lg-input" placeholder="doctor@jeevanhealthcare.in" autocomplete="username" autofocus required>
+        </div>
+      </div>
+
+      <div class="lg-field">
+        <div class="lg-field-head">
+          <label for="login_password">Password</label>
+          <button type="button" id="lg-go-forgot" class="lg-link">Forgot password?</button>
+        </div>
+        <div class="lg-input-wrap">
+          <input type="password" id="login_password" class="lg-input has-eye" placeholder="Enter your password" autocomplete="current-password" required>
+          <button type="button" id="lg-toggle-pw" class="lg-eye" aria-label="Show password" title="Show password">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="lg-actions">
+        <button type="submit" id="lg-submit" class="lg-btn-pri">Continue</button>
+        <button type="button" id="lg-go-email-link" class="lg-btn-sec">Login with Email Link</button>
+      </div>
+
+      <div class="lg-foot">Protected staff &amp; practitioner access</div>
+    </form>
+
+    <!-- Forgot Password View -->
+    <form id="lg-form-forgot" class="lg-form" hidden novalidate>
+      <div class="lg-field">
+        <label for="forgot_email">Registered Email</label>
+        <div class="lg-input-wrap">
+          <input type="email" id="forgot_email" class="lg-input" placeholder="doctor@jeevanhealthcare.in" autocomplete="username" required>
+        </div>
+      </div>
+
+      <div class="lg-actions">
+        <button type="submit" id="lg-forgot-submit" class="lg-btn-pri">Send Reset Link</button>
+        <button type="button" class="lg-btn-sec lg-back-signin">&#8592; Back to Sign In</button>
+      </div>
+
+      <div class="lg-foot">We will email password reset instructions if your account is active</div>
+    </form>
+
+    <!-- Login With Email Link View -->
+    <form id="lg-form-link" class="lg-form" hidden novalidate>
+      <div class="lg-field">
+        <label for="email_link_input">Registered Email</label>
+        <div class="lg-input-wrap">
+          <input type="email" id="email_link_input" class="lg-input" placeholder="doctor@jeevanhealthcare.in" autocomplete="username" required>
+        </div>
+      </div>
+
+      <p id="lg-resend-row" class="lg-resend" hidden>
+        Didn&apos;t receive the link? <button type="button" id="lg-resend-btn" class="lg-link">Resend</button>
+      </p>
+
+      <div class="lg-actions">
+        <button type="submit" id="lg-link-submit" class="lg-btn-pri">Send Login Link</button>
+        <button type="button" class="lg-btn-sec lg-back-signin">Login with Password</button>
+      </div>
+
+      <div class="lg-foot">Receive a one-time sign-in link in your inbox</div>
+    </form>
+
+    <!-- Two-Factor / OTP View -->
+    <form id="lg-form-otp" class="lg-form" hidden novalidate>
+      <div id="lg-otp-info" class="lg-otp-box"></div>
+      <div class="lg-field">
+        <label for="login_token">Verification Code</label>
+        <div class="lg-input-wrap">
+          <input type="text" id="login_token" class="lg-input" placeholder="123456" inputmode="numeric" autocomplete="one-time-code" required>
+        </div>
+      </div>
+
+      <div class="lg-actions">
+        <button type="submit" id="lg-otp-submit" class="lg-btn-pri">Verify &amp; Continue</button>
+        <button type="button" class="lg-btn-sec lg-back-signin">&#8592; Back to Sign In</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+  var root = document.getElementById('jh-login');
+  var $ = function(sel){ return root.querySelector(sel); };
+
+  function safeRedirectTarget(raw){
+    if(!raw) return '';
+    try{
+      var u = new URL(String(raw), location.origin);
+      if(u.origin !== location.origin) return '';
+      if(/^\/login\/?$/i.test(u.pathname)) return '';
+      return u.pathname + u.search + u.hash;
+    }catch(e){
+      return '';
+    }
+  }
+
+  function getRedirectTo(){
+    var q = new URLSearchParams(location.search);
+    return safeRedirectTarget(q.get('redirect-to') || q.get('redirect_to'));
+  }
+
+  function getCsrfToken(){
+    var t = (window.frappe && frappe.csrf_token && frappe.csrf_token !== 'None') ? frappe.csrf_token : '';
+    if(t) return t;
+    var m = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]*)/);
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+
+  // Redirect immediately if user already has an active session
+  (function checkExistingSession(){
+    var m = document.cookie.match(/(?:^|;\s*)user_id=([^;]*)/);
+    var cookieUser = m ? decodeURIComponent(m[1]) : '';
+    if(cookieUser && cookieUser !== 'Guest'){
+      fetch('/api/method/user_profile', { headers:{Accept:'application/json'}, credentials:'same-origin', cache:'no-store' })
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(j){
+          if(j && j.message && j.message.logged_in){
+            window.location.replace(getRedirectTo() || '/clinic');
+          }
+        }).catch(function(){});
+    }
+  })();
+
+  var VIEWS = {
+    signin: {
+      el: $('#lg-form-signin'),
+      title: 'Sign In',
+      subtitle: 'Welcome! Please sign in to access clinic operations.'
+    },
+    forgot: {
+      el: $('#lg-form-forgot'),
+      title: 'Forgot Password?',
+      subtitle: 'Enter your email and we will send a password reset link.'
+    },
+    link: {
+      el: $('#lg-form-link'),
+      title: 'Email Login Link',
+      subtitle: 'Get a secure one-time sign-in link sent to your email.'
+    },
+    otp: {
+      el: $('#lg-form-otp'),
+      title: 'Two-Step Verification',
+      subtitle: 'Enter the verification code to finish signing in.'
+    }
+  };
+
+  var alertEl = $('#lg-alert');
+  function setAlert(msg, kind){
+    if(!msg){
+      alertEl.hidden = true;
+      alertEl.textContent = '';
+      alertEl.className = 'lg-alert';
+      return;
+    }
+    alertEl.textContent = msg;
+    alertEl.className = 'lg-alert ' + (kind === 'ok' ? 'ok' : 'err');
+    alertEl.hidden = false;
+  }
+
+  function showView(name){
+    setAlert('');
+    Object.keys(VIEWS).forEach(function(k){
+      VIEWS[k].el.hidden = (k !== name);
+    });
+    var v = VIEWS[name] || VIEWS.signin;
+    $('#lg-title').textContent = v.title;
+    $('#lg-subtitle').textContent = v.subtitle;
+    if(name === 'forgot'){
+      var cur = ($('#login_email').value || '').trim();
+      if(cur && !$('#forgot_email').value) $('#forgot_email').value = cur;
+      $('#forgot_email').focus();
+    }else if(name === 'link'){
+      var cur2 = ($('#login_email').value || '').trim();
+      if(cur2 && !$('#email_link_input').value) $('#email_link_input').value = cur2;
+      $('#lg-resend-row').hidden = true;
+      $('#email_link_input').focus();
+    }else if(name === 'otp'){
+      $('#login_token').value = '';
+      $('#login_token').focus();
+    }else{
+      $('#login_email').focus();
+    }
+  }
+
+  function syncFromHash(){
+    var h = (location.hash || '').replace(/^#/, '').toLowerCase();
+    if(h === 'forgot') showView('forgot');
+    else if(h === 'login-with-email-link') showView('link');
+    else showView('signin');
+  }
+  window.addEventListener('hashchange', syncFromHash);
+  syncFromHash();
+
+  $('#lg-go-forgot').onclick = function(){
+    if(location.hash !== '#forgot') location.hash = '#forgot';
+    else showView('forgot');
+  };
+  $('#lg-go-email-link').onclick = function(){
+    if(location.hash !== '#login-with-email-link') location.hash = '#login-with-email-link';
+    else showView('link');
+  };
+  root.querySelectorAll('.lg-back-signin').forEach(function(b){
+    b.onclick = function(){
+      if(location.hash) location.hash = '#login';
+      showView('signin');
+    };
+  });
+
+  // Password visibility toggle
+  $('#lg-toggle-pw').onclick = function(){
+    var inp = $('#login_password');
+    var showing = inp.type === 'text';
+    inp.type = showing ? 'password' : 'text';
+    this.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+    this.setAttribute('title', showing ? 'Show password' : 'Hide password');
+    this.innerHTML = showing
+      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>'
+      : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
+  };
+
+  function setBusy(btn, busy, idleText){
+    if(busy){
+      btn.disabled = true;
+      btn.dataset.idle = btn.textContent;
+      btn.innerHTML = '<span class="lg-spin" aria-hidden="true"></span>';
+    }else{
+      btn.disabled = false;
+      btn.textContent = idleText || btn.dataset.idle || 'Continue';
+    }
+  }
+
+  function extractMessage(data, fallback){
+    if(data && data._server_messages){
+      try{
+        var list = JSON.parse(data._server_messages);
+        var parts = list.map(function(item){
+          try{ return (JSON.parse(item).message || '').replace(/<[^>]+>/g, ''); }catch(e){ return ''; }
+        }).filter(Boolean);
+        if(parts.length) return parts.join(' ');
+      }catch(e){}
+    }
+    if(data && typeof data.message === 'string' && data.message) return data.message.replace(/<[^>]+>/g, '');
+    if(data && data.exception) return String(data.exception).split(':').slice(-1)[0].trim();
+    return fallback;
+  }
+
+  function postForm(url, params){
+    var body = new URLSearchParams(params);
+    var headers = {
+      'Accept': 'application/json',
+      'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+    };
+    var csrf = getCsrfToken();
+    if(csrf) headers['X-Frappe-CSRF-Token'] = csrf;
+    return fetch(url, {
+      method: 'POST',
+      headers: headers,
+      body: body.toString(),
+      credentials: 'same-origin'
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(data){
+        return { ok: r.ok, status: r.status, data: data };
+      });
+    });
+  }
+
+  function renderOtpPrompt(v){
+    var box = $('#lg-otp-info');
+    box.innerHTML = '';
+    if(v.method === 'OTP App' && v.qrcode){
+      var t = document.createElement('div');
+      t.textContent = 'Scan this QR code in your authenticator app, then enter the 6-digit code.';
+      var img = document.createElement('img');
+      img.src = 'data:image/svg+xml;base64,' + v.qrcode;
+      img.alt = 'Authenticator QR Code';
+      box.appendChild(t);
+      box.appendChild(img);
+      if(v.otp_secret){
+        var k = document.createElement('div');
+        k.className = 'lg-otp-key';
+        k.textContent = v.otp_secret.match(/.{1,4}/g).join(' ');
+        box.appendChild(k);
+      }
+    }else if(v.prompt){
+      var d = document.createElement('div');
+      d.textContent = String(v.prompt).replace(/<[^>]+>/g, '');
+      box.appendChild(d);
+    }else{
+      var d2 = document.createElement('div');
+      d2.textContent = 'Enter the verification code from your authenticator app.';
+      box.appendChild(d2);
+    }
+  }
+
+  function handleLoginResponse(res, btn, idleLabel){
+    var data = res.data || {};
+    if(!res.ok){
+      setBusy(btn, false, idleLabel);
+      var msg = extractMessage(data, res.status === 401 ? 'Invalid credentials, please try again.' : (res.status === 429 ? 'Too many attempts. Please wait a moment.' : 'Unable to sign in. Please try again.'));
+      setAlert(msg, 'err');
+      if(VIEWS.signin.el && !VIEWS.signin.el.hidden) $('#login_password').focus();
+      return;
+    }
+
+    if(data.verification && data.message !== 'Logged In'){
+      setBusy(btn, false, idleLabel);
+      if(data.tmp_id) document.cookie = 'tmp_id=' + encodeURIComponent(data.tmp_id) + '; path=/; SameSite=Lax';
+      renderOtpPrompt(data.verification);
+      showView('otp');
+      return;
+    }
+
+    try{ sessionStorage.removeItem('clinic_user_profile'); }catch(e){}
+    var dest = getRedirectTo() || safeRedirectTarget(data.redirect_to) || safeRedirectTarget(data.home_page) || '/clinic';
+    btn.textContent = 'Success...';
+    window.location.replace(dest);
+  }
+
+  $('#lg-form-signin').onsubmit = function(e){
+    e.preventDefault();
+    setAlert('');
+    var usr = ($('#login_email').value || '').trim();
+    var pwd = $('#login_password').value || '';
+    if(!usr){ setAlert('Please enter your email, mobile, or username.', 'err'); $('#login_email').focus(); return; }
+    if(!pwd){ setAlert('Please enter your password.', 'err'); $('#login_password').focus(); return; }
+    var btn = $('#lg-submit');
+    setBusy(btn, true);
+    postForm('/api/method/login', { usr: usr, pwd: pwd })
+      .then(function(res){ handleLoginResponse(res, btn, 'Continue'); })
+      .catch(function(){ setBusy(btn, false, 'Continue'); setAlert('Network error. Please check your connection.', 'err'); });
+  };
+
+  $('#lg-form-otp').onsubmit = function(e){
+    e.preventDefault();
+    setAlert('');
+    var otp = ($('#login_token').value || '').trim();
+    if(!otp){ setAlert('Please enter the verification code.', 'err'); $('#login_token').focus(); return; }
+    var m = document.cookie.match(/(?:^|;\s*)tmp_id=([^;]*)/);
+    var tmpId = m ? decodeURIComponent(m[1]) : '';
+    var btn = $('#lg-otp-submit');
+    setBusy(btn, true);
+    postForm('/api/method/login', { otp: otp, tmp_id: tmpId })
+      .then(function(res){ handleLoginResponse(res, btn, 'Verify & Continue'); })
+      .catch(function(){ setBusy(btn, false, 'Verify & Continue'); setAlert('Verification failed. Please try again.', 'err'); });
+  };
+
+  $('#lg-form-forgot').onsubmit = function(e){
+    e.preventDefault();
+    setAlert('');
+    var email = ($('#forgot_email').value || '').trim();
+    if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+      setAlert('Please enter a valid email address.', 'err');
+      $('#forgot_email').focus();
+      return;
+    }
+    var btn = $('#lg-forgot-submit');
+    setBusy(btn, true);
+    postForm('/api/method/frappe.core.doctype.user.user.reset_password', { user: email })
+      .then(function(res){
+        setBusy(btn, false, 'Send Reset Link');
+        if(!res.ok){
+          setAlert(extractMessage(res.data, 'Could not process reset request.'), 'err');
+          return;
+        }
+        setAlert(extractMessage(res.data, 'If an active account exists, a password reset link has been emailed.'), 'ok');
+      })
+      .catch(function(){ setBusy(btn, false, 'Send Reset Link'); setAlert('Network error. Please try again.', 'err'); });
+  };
+
+  function submitEmailLink(){
+    setAlert('');
+    var email = ($('#email_link_input').value || '').trim();
+    if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+      setAlert('Please enter a valid email address.', 'err');
+      $('#email_link_input').focus();
+      return;
+    }
+    var btn = $('#lg-link-submit');
+    setBusy(btn, true);
+    postForm('/api/method/frappe.www.login.send_login_link', { email: email })
+      .then(function(res){
+        setBusy(btn, false, 'Send Login Link');
+        if(!res.ok){
+          setAlert(extractMessage(res.data, 'Could not send login link.'), 'err');
+          return;
+        }
+        $('#lg-resend-row').hidden = false;
+        setAlert('Please check your email for the sign-in link.', 'ok');
+      })
+      .catch(function(){ setBusy(btn, false, 'Send Login Link'); setAlert('Network error. Please try again.', 'err'); });
+  }
+  $('#lg-form-link').onsubmit = function(e){ e.preventDefault(); submitEmailLink(); };
+  $('#lg-resend-btn').onclick = submitEmailLink;
+})();
+</script>
+</div>
