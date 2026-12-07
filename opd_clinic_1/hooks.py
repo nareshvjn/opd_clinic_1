@@ -30,7 +30,7 @@ app_include_js = ["/assets/opd_clinic_1/js/pwa.js", "/files/pwa.js"]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/opd_clinic_1/css/opd_clinic_1.css"
-web_include_js = "/files/pwa.js?v=13"
+web_include_js = "/files/pwa.js?v=14"
 
 # include custom scss in every website theme (without file extension ".scss")
 # website_theme_scss = "opd_clinic_1/public/scss/website"
