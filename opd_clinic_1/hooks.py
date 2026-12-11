@@ -278,6 +278,19 @@ fixtures = [
         "dt": "Custom Field",
         "filters": [["dt", "=", "Healthcare Practitioner"]],
     },
+    {
+        "dt": "Custom Field",
+        "filters": [
+            [
+                "name",
+                "in",
+                [
+                    "Patient Encounter-custom_patient_mobile",
+                    "Patient Encounter-custom_patient_uid",
+                ],
+            ],
+        ],
+    },
     "Property Setter",
     "Custom DocPerm",
     {
