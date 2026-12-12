@@ -329,6 +329,19 @@ fixtures = [
     },
     "Notification",
     "Email Template",
-    "Print Format",
+    {
+        "dt": "Print Format",
+        "filters": [
+            [
+                "name",
+                "in",
+                [
+                    "Prescription Format",
+                    "Sales Invoice format",
+                    "Jham invioce format",
+                ],
+            ]
+        ],
+    },
     "Server Script",
 ]
