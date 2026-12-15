@@ -419,9 +419,10 @@ for r in rows:
             d = frappe.utils.getdate(p.dob)
             age = today.year - d.year - (1 if (today.month, today.day) < (d.month, d.day) else 0)
     enc_found = frappe.get_all("Patient Encounter",
-        filters={"appointment": r.name, "docstatus": ["!=", 2]}, fields=["name"],
+        filters={"appointment": r.name, "docstatus": ["!=", 2]}, fields=["name", "docstatus"],
         order_by="docstatus desc, modified desc", limit=1)
     enc_id = enc_found[0].name if enc_found else ""
+    enc_docstatus = int(enc_found[0].docstatus or 0) if enc_found else None
     inv_info = find_invoice_info(
         r.name,
         r.patient,
@@ -451,6 +452,7 @@ for r in rows:
         "invoice_docstatus": inv_docstatus,
         "invoice_total": inv_total,
         "encounter": enc_id,
+        "encounter_docstatus": enc_docstatus,
         "has_encounter": has_encounter,
         "has_vitals": has_vitals,
     })

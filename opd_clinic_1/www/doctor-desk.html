@@ -277,6 +277,7 @@ function load(){
   }).catch(function(e){showErr(e.message)})}
 
 function invUrl(n){return '/printview?doctype=Sales%20Invoice&name='+encodeURIComponent(n)+'&trigger_print=1'}
+function encUrl(n){return '/printview?doctype=Patient%20Encounter&name='+encodeURIComponent(n)+'&trigger_print=1'}
 function render(){
   var all=data.appointments,counts={};
   all.forEach(function(a){counts[a.status]=(counts[a.status]||0)+1});
@@ -319,6 +320,7 @@ function render(){
     var q='patient='+encodeURIComponent(a.patient)+'&appointment='+encodeURIComponent(a.id)+'&practitioner='+encodeURIComponent(a.practitioner);
     var ciQ='patient='+encodeURIComponent(a.patient)+'&appointment='+encodeURIComponent(a.id)+(a.encounter?'&encounter='+encodeURIComponent(a.encounter):'')+(a.practitioner?'&practitioner='+encodeURIComponent(a.practitioner):'')+(selDate?'&date='+encodeURIComponent(selDate):'');
     var closed=/closed|checked out/i.test(a.status),invBtn='';
+    var encPrintBtn=(a.encounter && a.encounter_docstatus===1)?'<a class="btn" target="_blank" rel="noopener" href="'+encUrl(a.encounter)+'">🖨️ Print encounter</a>':'';
     if(canConsult && a.invoice){
       if(readOnlyPast){
         if(a.invoice_docstatus === 1){
@@ -346,7 +348,7 @@ function render(){
       (a.notes?'<p class="n">'+esc(a.notes)+'</p>':'')+' </div>'+
       '<div class="x"><select class="st"'+stDisabled+' data-id="'+esc(a.id)+'" aria-label="Status for '+esc(a.name)+'">'+opts+'</select>'+
       '<a class="btn'+(canConsult?'':' go')+'" href="/vitals?'+q+'" title="Record or view vitals">'+(readOnlyPast?'View Vitals':'Vitals')+(a.has_vitals?' \u2713':'')+'</a>'+
-      (canConsult ? ('<a class="btn go" href="/consultation?'+q+'">'+(readOnlyPast?'View Consultation':((closed || a.has_encounter)?'Open Consultation':'Start Consultation'))+'</a>') : '')+invBtn+
+      (canConsult ? ('<a class="btn go" href="/consultation?'+q+'">'+(readOnlyPast?'View Consultation':((closed || a.has_encounter)?'Open Consultation':'Start Consultation'))+'</a>') : '')+encPrintBtn+invBtn+
       '<a class="btn" target="_blank" rel="noopener" href="/app/patient/'+encodeURIComponent(a.patient)+'">Patient record</a></div></article>'
   }).join('')}
 
