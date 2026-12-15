@@ -41,7 +41,7 @@ def default_service_rate(code, name, std_rate):
         return 100.0
     if "iv fluid" in nm:
         return 100.0
-    if "injection" in nm or "nebulis" in nm or "nebuliz" in nm:
+    if "injection" in nm or "nebulis" in nm or "nebuliz" in nm or "cbg" in nm:
         return 50.0
     return 0.0
 
