@@ -245,14 +245,44 @@
 </div>
 
 <div class="seg">
-  <button type="button" id="m-new" aria-pressed="true">New Patient</button>
-  <button type="button" id="m-exist" aria-pressed="false">Existing Patient</button>
+  <button type="button" id="m-exist" aria-pressed="true">Existing Patient</button>
+  <button type="button" id="m-new" aria-pressed="false">New Patient</button>
 </div>
 
 <div id="done" class="note done" hidden></div>
 
 <form id="f" novalidate>
-  <fieldset id="s-new">
+  <fieldset id="s-exist">
+    <legend>Find existing patient</legend>
+    
+    <div id="exist-guest">
+      <p class="lead" style="margin:0 0 8px;font-size:0.82rem;color:var(--mute);line-height:1.4">Enter your Patient ID (or full name) and registered mobile number.</p>
+      <div class="row-2">
+        <div>
+          <label for="eg-ident">Patient ID or Name</label>
+          <input id="eg-ident" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="UID or Name">
+        </div>
+        <div>
+          <label for="eg-mobile">Registered Mobile</label>
+          <input id="eg-mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile" autocomplete="off" autocorrect="off" spellcheck="false">
+        </div>
+      </div>
+      <button type="button" class="ghost" id="eg-find" style="width:100%;margin-top:8px;padding:9px;font-weight:700">Find My Record</button>
+    </div>
+
+    <div id="exist-staff" hidden>
+      <label for="e-query">Staff Search (Name, Mobile number, or Patient ID)</label>
+      <div style="display:flex;gap:8px">
+        <input id="e-query" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Search patient...">
+        <button type="button" class="ghost" id="find" style="margin:0;white-space:nowrap;padding:8px 14px">Search</button>
+      </div>
+    </div>
+
+    <div id="found" hidden></div>
+    <div id="upc"></div>
+  </fieldset>
+
+  <fieldset id="s-new" hidden>
     <legend>Register as a new patient</legend>
     <div class="row-2">
       <div>
@@ -301,37 +331,7 @@
     </div>
   </fieldset>
 
-  <fieldset id="s-exist" hidden>
-    <legend>Find existing patient</legend>
-    
-    <div id="exist-guest">
-      <p class="lead" style="margin:0 0 8px;font-size:0.82rem;color:var(--mute);line-height:1.4">Enter your Patient ID (or full name) and registered mobile number.</p>
-      <div class="row-2">
-        <div>
-          <label for="eg-ident">Patient ID or Name</label>
-          <input id="eg-ident" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="UID or Name">
-        </div>
-        <div>
-          <label for="eg-mobile">Registered Mobile</label>
-          <input id="eg-mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile" autocomplete="off" autocorrect="off" spellcheck="false">
-        </div>
-      </div>
-      <button type="button" class="ghost" id="eg-find" style="width:100%;margin-top:8px;padding:9px;font-weight:700">Find My Record</button>
-    </div>
-
-    <div id="exist-staff" hidden>
-      <label for="e-query">Staff Search (Name, Mobile number, or Patient ID)</label>
-      <div style="display:flex;gap:8px">
-        <input id="e-query" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Search patient...">
-        <button type="button" class="ghost" id="find" style="margin:0;white-space:nowrap;padding:8px 14px">Search</button>
-      </div>
-    </div>
-
-    <div id="found" hidden></div>
-    <div id="upc"></div>
-  </fieldset>
-
-  <fieldset id="s-appt">
+  <fieldset id="s-appt" hidden>
     <legend>Choose your appointment</legend>
     <div id="edit-banner" class="note" hidden><span></span> <button type="button" class="ghost" id="edit-cancel">Stop editing</button></div>
     <div class="row-2">
@@ -367,7 +367,7 @@
 <script>
 (function(){
 var $=function(s){return document.querySelector('#apt '+s)};
-var mode='new',slot='',manual=false,patientId='',csrf='',editId='',pendingSlot='',nextUid='',isGuest=true,isAdmin=false,serverToday='',upc=[];
+var mode='existing',slot='',manual=false,patientId='',csrf='',editId='',pendingSlot='',nextUid='',isGuest=true,isAdmin=false,serverToday='',upc=[];
 
 function applySessionMode(){
   if($('#exist-guest')) $('#exist-guest').hidden = !isGuest;
@@ -460,7 +460,7 @@ $('#m-exist').onclick=function(e){
   window.location.href='/registration?mode=existing';
 };
 var urlParams = new URLSearchParams(window.location.search);
-var initialMode = urlParams.get('mode') === 'existing' ? 'existing' : 'new';
+var initialMode = urlParams.get('mode') === 'new' ? 'new' : 'existing';
 if(!$('#a-date').value) $('#a-date').value=iso(new Date());
 $('#a-date').min=iso(new Date());
 setMode(initialMode);
@@ -670,6 +670,7 @@ call('appt_meta').then(function(m){csrf=m.csrf||'';
   serverToday=m.today||iso(new Date());
   syncDateConstraint();
   applySessionMode();
+  if(mode==='existing'&&!isGuest&&$('#e-query')) $('#e-query').focus();
   if(m.can_view_dashboard){
     var dBtn=$('#btn-dash');
     if(dBtn) dBtn.hidden=false;
@@ -733,8 +734,8 @@ $('#f').onsubmit=function(ev){
     if($('#upc'))$('#upc').innerHTML='';
 
     $('#a-date').value = serverToday || iso(new Date());
-    setMode('new');
-    setDefaultVisitType('new');
+    setMode('existing');
+    setDefaultVisitType('existing');
     syncDateConstraint();
 
     call('appt_meta').then(function(m){
