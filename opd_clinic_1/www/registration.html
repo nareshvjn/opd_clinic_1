@@ -464,6 +464,10 @@ var initialMode = urlParams.get('mode') === 'existing' ? 'existing' : 'new';
 if(!$('#a-date').value) $('#a-date').value=iso(new Date());
 $('#a-date').min=iso(new Date());
 setMode(initialMode);
+if(initialMode==='new'){
+  var qFirst=(urlParams.get('first_name')||'').trim();
+  if(qFirst && $('#n-first') && !$('#n-first').value) $('#n-first').value=qFirst;
+}
 
 function dlabel(d){return new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}
 function endEdit(){editId='';pendingSlot='';$('#edit-banner').hidden=true;$('#book').textContent='Book appointment'}
@@ -519,7 +523,11 @@ function doGuestSearch(){
     if(!list.length){
       box.className='note bad';
       box.innerHTML='No patient record matches both that ID/Name and mobile number.<br><button type="button" class="ghost" id="to-new" style="margin-top:8px">Register as a new patient</button>';
-      $('#to-new').onclick=function(){window.location.href='/registration?mode=new'};
+      $('#to-new').onclick=function(){
+        var next='/registration?mode=new';
+        if(ident) next+='&first_name='+encodeURIComponent(ident);
+        window.location.href=next;
+      };
       return;
     }
     box.className='res';box.innerHTML='';
@@ -576,7 +584,11 @@ function doSearch(){
     if(!list.length){
       box.className='note bad';
       box.innerHTML='No patient matches "'+esc(q)+'".<br><button type="button" class="ghost" id="to-new" style="margin-top:8px">Register as a new patient</button>';
-      $('#to-new').onclick=function(){window.location.href='/registration?mode=new'};
+      $('#to-new').onclick=function(){
+        var next='/registration?mode=new';
+        if(q) next+='&first_name='+encodeURIComponent(q);
+        window.location.href=next;
+      };
       return;
     }
     box.className='res';box.innerHTML='';

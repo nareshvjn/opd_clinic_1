@@ -1011,6 +1011,15 @@ function init(r){
   if(!L.medications.length)$('#med-hint').textContent='No medications found in the Medication list.';
   var e=r.encounter;
   if(e){window.currentEncounter=e.name;T.sym=e.symptoms||[];T.dx=e.diagnosis||[];T.lab=e.labs||[];M=e.drugs||[];$('#notes').value=e.comment||''}
+  else if(r.appointment && r.appointment.notes){
+    String(r.appointment.notes).split(/[\r\n,]+/).forEach(function(part){
+      var v=part.trim().slice(0,140).trim();
+      if(!v)return;
+      var canon=matchOpt(L.complaints,v);
+      var exists=T.sym.some(function(x){return String(x).trim().toLowerCase()===canon.toLowerCase()});
+      if(!exists)T.sym.push(canon);
+    });
+  }
   var targetDate=(e&&e.date)||(r.appointment&&r.appointment.date)||serverToday;
   if(isAdmin && $('#sec-cdate')){
     $('#sec-cdate').hidden=false;

@@ -553,7 +553,8 @@ except:
 appt_out = None
 if appt:
     appt_out = {"id": appt.name, "date": str(appt.appointment_date),
-                "time": str(appt.appointment_time), "type": appt.appointment_type}
+                "time": str(appt.appointment_time), "type": appt.appointment_type,
+                "notes": (appt.notes or "").strip()}
 
 templates = []
 if frappe.db.exists("DocType", "Clinic Treatment Template"):
