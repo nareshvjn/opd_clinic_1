@@ -150,8 +150,23 @@ login_required: 1
     align-items:center;
     gap:8px;
   }
-  #ci .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  #ci .chips{
+    display:flex;
+    flex-wrap:nowrap;
+    gap:6px;
+    margin-bottom:12px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;
+    padding-bottom:4px;
+    max-width:100%;
+  }
+  #ci .chips::-webkit-scrollbar{height:4px}
+  #ci .chips::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
   #ci .chip{
+    flex:0 0 auto;
+    white-space:nowrap;
     background:#eef6f2;
     border:1.5px solid var(--line);
     color:var(--pri-dark);
