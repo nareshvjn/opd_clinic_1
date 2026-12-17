@@ -143,7 +143,7 @@ for ln in lines:
     if not b:
         frappe.throw("Batch not found: " + str(batch_doc or ""))
     upp = b.get("units_per_pack") or b.get("custom_units_per_pack")
-    if not upp or int(upp) <= 1:
+    if not upp or int(upp) <= 0:
         clean = str(b.item).lower().replace("'", " ").replace("(", " ").replace(")", " ")
         for w in clean.split():
             if w.endswith("s") and len(w) > 1 and w[:-1].isdigit():

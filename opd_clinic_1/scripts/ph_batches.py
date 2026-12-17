@@ -27,7 +27,7 @@ def parse_upp_from_name(name):
             if 1 < val <= 500:
                 return val
     for i in range(len(words) - 1):
-        if words[i].isdigit() and words[i + 1] in ("tab", "tabs", "tablet", "tablets", "cap", "caps", "capsule", "capsules", "strip", "strips") and int(words[i]) <= 500:
+        if words[i].isdigit() and words[i + 1] in ("tabs", "tablets", "caps", "capsules", "strip", "strips") and 1 < int(words[i]) <= 500:
             return int(words[i])
     return 1
 
@@ -164,7 +164,8 @@ try:
             net = float((b.get(f_net) if f_net else pur) or pur or 0)
             gst = float((b.get(f_gst) if f_gst else 0) or 0)
             hsn = str((b.get(f_hsn) if f_hsn else "") or "")
-            upp = int((b.get(f_upp) if f_upp else 1) or 1)
+            raw_upp = b.get(f_upp) if f_upp else None
+            upp = int(raw_upp) if (raw_upp is not None and int(raw_upp) > 0) else 0
             exp = str((b.get(f_exp) if f_exp else "") or "")
 
             if mrp <= 0:
@@ -177,17 +178,17 @@ try:
                     except Exception:
                         pass
 
-            if upp <= 1:
+            if upp <= 0:
                 for col in ("custom_units_per_pack", "units_per_pack"):
                     try:
                         val = frappe.db.get_value("Batch", bname, col)
-                        if val and int(val) > 1:
+                        if val and int(val) > 0:
                             upp = int(val)
                             break
                     except Exception:
                         pass
 
-            if upp <= 1 and item_upp > 1:
+            if upp <= 0 and item_upp > 1:
                 upp = item_upp
             if upp < 1:
                 upp = 1

@@ -51,8 +51,8 @@ def parse_upp_from_name(name):
     for i in range(len(words) - 1):
         if (
             words[i].isdigit()
-            and words[i + 1] in ("tab", "tabs", "tablet", "tablets", "cap", "caps", "capsule", "capsules", "strip", "strips")
-            and int(words[i]) <= 500
+            and words[i + 1] in ("tabs", "tablets", "caps", "capsules", "strip", "strips")
+            and 1 < int(words[i]) <= 500
         ):
             return int(words[i])
     return 1
@@ -139,8 +139,9 @@ if not item_name and item_code:
 if not item_name:
     item_name = bname
 
-upp = int(num(bval("units_per_pack")) or 1)
-if upp <= 1:
+raw_upp = bval("units_per_pack")
+upp = int(num(raw_upp)) if (raw_upp is not None and int(num(raw_upp)) > 0) else 0
+if upp <= 0:
     name_upp = parse_upp_from_name(item_name or item_code)
     if name_upp > 1:
         upp = name_upp
