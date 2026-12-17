@@ -175,7 +175,7 @@
 
 /* Patient Search Results */
 #apt .res{display:grid;gap:8px;margin-top:10px}
-#apt .res button{
+#apt .res > button{
   display:flex;
   flex-wrap:wrap;
   gap:4px 12px;
@@ -191,10 +191,64 @@
   cursor:pointer;
   transition:border-color .15s ease,background .15s ease;
 }
-#apt .res button:hover{background:var(--bg);border-color:var(--brand)}
-#apt .res button strong{flex:1 1 100%;font-size:.95rem;color:var(--brand)}
-#apt .res button span{color:var(--mute);font-size:.82rem}
-#apt .res button[aria-pressed=true]{border-color:var(--ok);background:#eef7f2;border-width:2px}
+#apt .res > button:hover{background:var(--bg);border-color:var(--brand)}
+#apt .res > button strong{flex:1 1 100%;font-size:.95rem;color:var(--brand)}
+#apt .res > button span{color:var(--mute);font-size:.82rem}
+#apt .res > button[aria-pressed=true]{border-color:var(--ok);background:#eef7f2;border-width:2px}
+#apt .res-item{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  border:1.5px solid var(--line);
+  border-radius:8px;
+  background:#fff;
+  padding:4px 8px 4px 0;
+  transition:border-color .15s ease,background .15s ease;
+}
+#apt .res-item:hover{background:var(--bg);border-color:var(--brand)}
+#apt .res-item.sel{border-color:var(--ok);background:#eef7f2;border-width:2px}
+#apt .res-item button.res-pick{
+  flex:1 1 auto;
+  min-width:0;
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 12px;
+  align-items:baseline;
+  text-align:left;
+  border:0;
+  background:none;
+  color:var(--ink);
+  font:inherit;
+  padding:5px 6px 5px 12px;
+  margin:0;
+  cursor:pointer;
+}
+#apt .res-item button.res-pick strong{flex:1 1 100%;font-size:.95rem;color:var(--brand)}
+#apt .res-item button.res-pick span{color:var(--mute);font-size:.82rem}
+#apt .res-item button.res-edit{
+  flex:0 0 auto;
+  width:auto;
+  margin:0;
+  padding:5px 11px;
+  font-size:.8rem;
+  white-space:nowrap;
+}
+#apt .pe-card{
+  margin-top:10px;
+  padding:12px 14px;
+  border:1.5px solid var(--gold-border);
+  border-radius:10px;
+  background:var(--gold-bg);
+}
+#apt .pe-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-bottom:6px;
+}
+#apt .pe-head strong{color:var(--brand);font-size:.95rem}
+#apt .pe-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 
 /* Upcoming Appointments */
 #apt .up{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
@@ -283,6 +337,63 @@
     </div>
 
     <div id="found" hidden></div>
+    <div id="pt-edit-msg" class="note" hidden></div>
+    <div id="pt-edit-box" class="pe-card" hidden>
+      <div class="pe-head">
+        <strong id="pe-title">Edit patient details</strong>
+        <button type="button" class="ghost" id="pe-cancel" style="margin:0;padding:4px 10px;font-size:.8rem">Cancel</button>
+      </div>
+      <div class="row-2">
+        <div>
+          <label for="pe-first">First name <span style="color:var(--err)">*</span></label>
+          <input id="pe-first" autocomplete="given-name" placeholder="First name">
+        </div>
+        <div>
+          <label for="pe-last">Last name</label>
+          <input id="pe-last" autocomplete="family-name" placeholder="Last name">
+        </div>
+      </div>
+      <div class="row-2">
+        <div>
+          <label for="pe-age">Age (years)</label>
+          <input id="pe-age" type="number" min="0" max="120" inputmode="numeric" placeholder="Age (e.g. 35)">
+        </div>
+        <div>
+          <label for="pe-sex">Gender <span style="color:var(--err)">*</span></label>
+          <select id="pe-sex">
+            <option value="">Select</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-2">
+        <div>
+          <label for="pe-dob">Date of birth (opt)</label>
+          <input id="pe-dob" type="date">
+        </div>
+        <div>
+          <label for="pe-uid">Patient ID (UID)</label>
+          <input id="pe-uid" placeholder="UID" style="font-weight:700;color:var(--ok)">
+        </div>
+      </div>
+      <div class="row-2">
+        <div>
+          <label for="pe-mobile">Mobile number <span style="color:var(--err)">*</span></label>
+          <input id="pe-mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile">
+        </div>
+        <div>
+          <label for="pe-email">Email (optional)</label>
+          <input id="pe-email" type="email" placeholder="Email address">
+        </div>
+      </div>
+      <div id="pe-err" class="note bad" hidden></div>
+      <div class="pe-acts">
+        <button type="button" class="go" id="pe-save" style="flex:1 1 180px;margin:0;padding:9px 14px">Save patient details</button>
+        <button type="button" class="ghost" id="pe-cancel-2" style="margin:0;padding:9px 14px">Cancel</button>
+      </div>
+    </div>
     <div id="upc"></div>
   </fieldset>
 
@@ -495,15 +606,105 @@ function startEdit(a){
 }
 $('#upc').onclick=function(e){var b=e.target.closest('button[data-i]');if(b)startEdit(upc[+b.dataset.i])};
 $('#edit-cancel').onclick=endEdit;
-$('#n-age').oninput=function(){
-  var a=parseInt(this.value,10);if(isNaN(a)||a<0||a>120)return;
-  var t=new Date();$('#n-dob').value=iso(new Date(t.getFullYear()-a,t.getMonth(),t.getDate()))
-};
-$('#n-dob').onchange=function(){
-  if(!this.value)return;
-  var d=new Date(this.value+'T12:00:00'),t=new Date(),a=t.getFullYear()-d.getFullYear();
-  if(t.getMonth()<d.getMonth()||(t.getMonth()===d.getMonth()&&t.getDate()<d.getDate()))a--;
-  $('#n-age').value=a>=0?a:''
+function bindAgeDob(ageSel,dobSel){
+  var aEl=$(ageSel),dEl=$(dobSel);
+  if(!aEl||!dEl)return;
+  aEl.oninput=function(){
+    var a=parseInt(this.value,10);if(isNaN(a)||a<0||a>120)return;
+    var t=new Date();dEl.value=iso(new Date(t.getFullYear()-a,t.getMonth(),t.getDate()));
+  };
+  dEl.onchange=function(){
+    if(!this.value){aEl.value='';return;}
+    var d=new Date(this.value+'T12:00:00'),t=new Date(),a=t.getFullYear()-d.getFullYear();
+    if(t.getMonth()<d.getMonth()||(t.getMonth()===d.getMonth()&&t.getDate()<d.getDate()))a--;
+    aEl.value=a>=0?a:'';
+  };
+}
+bindAgeDob('#n-age','#n-dob');
+bindAgeDob('#pe-age','#pe-dob');
+if($('#pe-mobile')){
+  $('#pe-mobile').oninput=function(){this.value=this.value.replace(/\D/g,'').slice(0,10)};
+}
+
+var editingPatient=null,editingPatientRow=null,editingPatientPick=null;
+function showPeErr(t){var e=$('#pe-err');if(e){e.textContent=t||'';e.hidden=!t}}
+function closePatientEdit(){
+  editingPatient=null;editingPatientRow=null;editingPatientPick=null;
+  if($('#pt-edit-box'))$('#pt-edit-box').hidden=true;
+  showPeErr('');
+}
+function renderSuggestionContent(btn,p){
+  var ptUid=(p.uid&&p.uid!==p.name)?p.uid:'';
+  btn.innerHTML='<strong>'+esc(p.name)+(ptUid?' <span style="font-weight:600;color:var(--ok)">('+esc(ptUid)+')</span>':'')+'</strong><span>Age '+(p.age==null?'not recorded':esc(String(p.age)))+'</span><span>Mobile '+(p.mobile?esc(p.mobile):'not on file')+'</span>';
+}
+function openPatientEdit(p,rowEl,pickBtn){
+  editingPatient=p;editingPatientRow=rowEl;editingPatientPick=pickBtn;
+  showPeErr('');
+  if($('#pt-edit-msg')){$('#pt-edit-msg').hidden=true;$('#pt-edit-msg').textContent=''}
+  $('#pe-title').textContent='Edit '+p.name+(p.uid?' ('+p.uid+')':'');
+  var full=(p.name||'').trim();
+  $('#pe-first').value=p.first_name||(full?full.split(/\s+/)[0]:'');
+  $('#pe-last').value=p.last_name||(full&&full.indexOf(' ')>-1&&!p.first_name?full.split(/\s+/).slice(1).join(' '):'');
+  var sexSel=$('#pe-sex'),sexVal=p.sex||'';
+  if(sexVal&&!Array.prototype.slice.call(sexSel.options).some(function(o){return o.value===sexVal})){
+    sexSel.add(new Option(sexVal,sexVal));
+  }
+  sexSel.value=sexVal;
+  $('#pe-dob').value=p.dob||'';
+  $('#pe-age').value=(p.age!=null)?String(p.age):'';
+  $('#pe-uid').value=p.uid||'';
+  var cleanMob=(p.mobile||'').replace(/\D/g,'');
+  $('#pe-mobile').value=cleanMob.length>10?cleanMob.slice(-10):cleanMob;
+  $('#pe-email').value=p.email||'';
+  $('#pt-edit-box').hidden=false;
+  $('#pt-edit-box').scrollIntoView({behavior:'smooth',block:'nearest'});
+  $('#pe-first').focus();
+}
+if($('#pe-cancel'))$('#pe-cancel').onclick=closePatientEdit;
+if($('#pe-cancel-2'))$('#pe-cancel-2').onclick=closePatientEdit;
+if($('#pe-save'))$('#pe-save').onclick=function(){
+  if(!editingPatient)return;
+  showPeErr('');
+  var d={
+    patient:editingPatient.id,
+    first_name:($('#pe-first').value||'').trim(),
+    last_name:($('#pe-last').value||'').trim(),
+    sex:$('#pe-sex').value,
+    dob:$('#pe-dob').value,
+    uid:($('#pe-uid').value||'').trim(),
+    mobile:($('#pe-mobile').value||'').trim(),
+    email:($('#pe-email').value||'').trim()
+  };
+  if(!d.first_name||!d.sex){showPeErr('Enter the first name and gender.');return}
+  if(!d.mobile){showPeErr('Enter the mobile number.');return}
+  var cleanM=d.mobile.replace(/\D/g,'');
+  if(cleanM.length<10){showPeErr('Enter a valid 10-digit mobile number.');return}
+  var b=$('#pe-save');b.disabled=true;b.textContent='Saving…';
+  call('patient_update',d,true).then(function(r){
+    var u=(r&&r.patient)||null;
+    if(u){
+      Object.keys(u).forEach(function(k){editingPatient[k]=u[k]});
+      if(editingPatientPick)renderSuggestionContent(editingPatientPick,editingPatient);
+      if(editingPatientRow&&editingPatientPick){
+        patientId=editingPatient.id;
+        $('#found').querySelectorAll('.res-item').forEach(function(x){x.classList.toggle('sel',x===editingPatientRow)});
+        $('#found').querySelectorAll('button.res-pick').forEach(function(x){x.setAttribute('aria-pressed',x===editingPatientPick?'true':'false')});
+        $('#s-appt').hidden=false;
+        if(!$('#a-date').value) $('#a-date').value=iso(new Date());
+        setDefaultVisitType('existing');
+        loadUpcoming();
+        loadSlots();
+      }
+      var m=$('#pt-edit-msg');
+      if(m){
+        m.textContent='Updated details for '+u.name+(u.uid?' ('+u.uid+')':'')+'.';
+        m.hidden=false;
+      }
+    }
+    closePatientEdit();
+  }).catch(function(e){showPeErr(e.message)}).then(function(){
+    b.disabled=false;b.textContent='Save patient details';
+  });
 };
 function goNewFromSearch(val){
   var text=String(val||'').trim();
@@ -586,7 +787,9 @@ var searchTimer=null;
 function doSearch(){
   var q=($('#e-query').value||'').trim(),box=$('#found');
   showErr('');
-  if(q.length<2){box.hidden=true;box.innerHTML='';return}
+  if(q.length<2){box.hidden=true;box.innerHTML='';closePatientEdit();if($('#pt-edit-msg'))$('#pt-edit-msg').hidden=true;return}
+  closePatientEdit();
+  if($('#pt-edit-msg'))$('#pt-edit-msg').hidden=true;
   box.hidden=false;box.className='note';box.textContent='Searching patients…';
   call('appt_search',{query:q}).then(function(r){
     var list=r.patients||[];
@@ -598,12 +801,17 @@ function doSearch(){
     }
     box.className='res';box.innerHTML='';
     list.forEach(function(p){
-      var c=document.createElement('button');c.type='button';c.setAttribute('aria-pressed',p.id===patientId?'true':'false');
-      var ptUid=(p.uid&&p.uid!==p.name)?p.uid:'';
-      c.innerHTML='<strong>'+esc(p.name)+(ptUid?' <span style="font-weight:600;color:var(--ok)">('+esc(ptUid)+')</span>':'')+'</strong><span>Age '+(p.age==null?'not recorded':esc(String(p.age)))+'</span><span>Mobile '+(p.mobile?esc(p.mobile):'not on file')+'</span>';
+      var row=document.createElement('div');
+      row.className='res-item'+(p.id===patientId?' sel':'');
+      var c=document.createElement('button');
+      c.type='button';
+      c.className='res-pick';
+      c.setAttribute('aria-pressed',p.id===patientId?'true':'false');
+      renderSuggestionContent(c,p);
       c.onclick=function(){
         patientId=p.id;
-        box.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===c)});
+        box.querySelectorAll('.res-item').forEach(function(x){x.classList.toggle('sel',x===row)});
+        box.querySelectorAll('button.res-pick').forEach(function(x){x.setAttribute('aria-pressed',x===c?'true':'false')});
         $('#s-appt').hidden=false;
         endEdit();
         if(!$('#a-date').value) $('#a-date').value=iso(new Date());
@@ -612,7 +820,19 @@ function doSearch(){
         loadSlots();
         $('#s-appt').scrollIntoView({behavior:'smooth',block:'start'});
       };
-      box.appendChild(c);
+      var eb=document.createElement('button');
+      eb.type='button';
+      eb.className='ghost res-edit';
+      eb.textContent='Edit';
+      eb.title='Edit details for '+p.name;
+      eb.setAttribute('aria-label','Edit '+p.name);
+      eb.onclick=function(ev){
+        ev.stopPropagation();
+        openPatientEdit(p,row,c);
+      };
+      row.appendChild(c);
+      row.appendChild(eb);
+      box.appendChild(row);
     });
   }).catch(function(e){box.className='note bad';box.textContent=e.message});
 }
@@ -736,6 +956,8 @@ $('#f').onsubmit=function(ev){
     if($('#eg-ident'))$('#eg-ident').value='';
     if($('#eg-mobile'))$('#eg-mobile').value='';
     if($('#found')){ $('#found').hidden=true;$('#found').innerHTML=''; }
+    closePatientEdit();
+    if($('#pt-edit-msg')){ $('#pt-edit-msg').hidden=true;$('#pt-edit-msg').textContent=''; }
     if($('#upc'))$('#upc').innerHTML='';
 
     $('#a-date').value = serverToday || iso(new Date());

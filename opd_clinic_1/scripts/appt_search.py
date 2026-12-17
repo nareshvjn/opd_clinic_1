@@ -80,7 +80,7 @@ else:
 
     q_wild = "%" + q + "%"
     rows = frappe.db.sql("""
-        select name, patient_name, mobile, dob, uid, status
+        select name, patient_name, first_name, last_name, sex, mobile, dob, email, uid, status
         from `tabPatient`
         where (status is null or status = '' or status != 'Disabled')
           and (
@@ -108,6 +108,11 @@ else:
             "id": r.get("name"),
             "uid": r.get("uid") or "",
             "name": r.get("patient_name") or r.get("name"),
+            "first_name": r.get("first_name") or "",
+            "last_name": r.get("last_name") or "",
+            "sex": r.get("sex") or "",
+            "dob": str(r.get("dob")) if r.get("dob") else "",
+            "email": r.get("email") or "",
             "age": age,
             "mobile": m
         })
