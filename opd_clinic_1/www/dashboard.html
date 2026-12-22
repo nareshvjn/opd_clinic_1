@@ -341,8 +341,8 @@ login_required: 1
   #cd .header{padding:14px 12px;gap:12px}
   #cd .title-grp h1{font-size:clamp(1.05rem,4.5vw,1.22rem);line-height:1.25}
   #cd .title-grp p{font-size:.84rem;line-height:1.35}
-  #cd .nav-btns{flex-wrap:nowrap;gap:6px}
-  #cd .nav-btns .nav-btn{flex:1 1 0;min-width:0;justify-content:center;padding:7px 6px;font-size:.75rem;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #cd .nav-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #cd .nav-btns .nav-btn{min-width:0;justify-content:center;padding:8px 8px;font-size:.78rem;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #cd .nav-btns .nav-btn svg{width:13px;height:13px;flex-shrink:0}
 }
 </style>
@@ -369,6 +369,10 @@ login_required: 1
     <a href="/pharmacy-home" class="nav-btn">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
       Pharmacy
+    </a>
+    <a href="/lab-results" class="nav-btn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"></path><path d="M10 3v6l-4.5 7.5A2 2 0 0 0 7.2 19.5h9.6a2 2 0 0 0 1.7-3L14 9V3"></path><line x1="7.5" y1="15" x2="16.5" y2="15"></line></svg>
+      Lab Results
     </a>
   </div>
 </div>

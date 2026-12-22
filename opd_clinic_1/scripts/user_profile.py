@@ -61,6 +61,14 @@ else:
                 can_sales = True
                 break
 
+    # Matches lab_meta.py / lab_save.py access rules for /lab-results
+    can_lab = is_admin
+    if not can_lab:
+        for r in ["Physician", "Nursing User", "Laboratory User", "LabTest Approver", "Accounts Manager", "Accounts User", "Sales User", "Stock Manager", "Stock User", "Desk User"]:
+            if r in roles:
+                can_lab = True
+                break
+
     # Frappe Desk (/app) requires System User type
     can_erpnext = is_super or (u.get("user_type") == "System User")
 
@@ -86,6 +94,7 @@ else:
             "consultation": can_consultation,
             "pharmacy": can_pharmacy,
             "sales": can_sales,
+            "lab_results": can_lab,
             "erpnext": can_erpnext
         }
     }

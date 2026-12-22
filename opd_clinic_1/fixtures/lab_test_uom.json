@@ -1,0 +1,100 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Lab Test UOM",
+  "lab_test_uom": "fL",
+  "name": "fL",
+  "uom_description": "Femtolitres"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Lab Test UOM",
+  "lab_test_uom": "pg",
+  "name": "pg",
+  "uom_description": "Picograms"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Lab Test UOM",
+  "lab_test_uom": "mEq/L",
+  "name": "mEq/L",
+  "uom_description": "Milliequivalents per litre"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Lab Test UOM",
+  "lab_test_uom": "Ratio",
+  "name": "Ratio",
+  "uom_description": "Ratio"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Lab Test UOM",
+  "lab_test_uom": "mL/min/1.73m2",
+  "name": "mL/min/1.73m2",
+  "uom_description": "Millilitres per minute per 1.73 sq.m"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Lab Test UOM",
+  "lab_test_uom": "mL",
+  "name": "mL",
+  "uom_description": "Millilitres"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Lab Test UOM",
+  "lab_test_uom": "gm %",
+  "name": "gm %",
+  "uom_description": null
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Lab Test UOM",
+  "lab_test_uom": "Million Cells / cumm",
+  "name": "Million Cells / cumm",
+  "uom_description": null
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Lab Test UOM",
+  "lab_test_uom": "%",
+  "name": "%",
+  "uom_description": null
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Lab Test UOM",
+  "lab_test_uom": "Cells / cumm",
+  "name": "Cells / cumm",
+  "uom_description": null
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Lab Test UOM",
+  "lab_test_uom": "Lakhs Cells / cumm",
+  "name": "Lakhs Cells / cumm",
+  "uom_description": null
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Lab Test UOM",
+  "lab_test_uom": "mg / dl",
+  "name": "mg / dl",
+  "uom_description": null
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Lab Test UOM",
+  "lab_test_uom": "/HPF",
+  "name": "/HPF",
+  "uom_description": null
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Lab Test UOM",
+  "lab_test_uom": "U / L",
+  "name": "U / L",
+  "uom_description": null
+ }
+]

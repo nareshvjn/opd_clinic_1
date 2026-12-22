@@ -293,6 +293,7 @@
         (profile.can_dashboard !== false ? '<a href="/dashboard" class="clinic-menu-item"><span>📊</span> Dashboard</a>' : '') +
         '<a href="/registration" class="clinic-menu-item"><span>🏥</span> Registration</a>' +
         '<a href="/doctor-desk" class="clinic-menu-item"><span>🩺</span> Doctor Desk</a>' +
+        ((!profile.permissions || profile.permissions.lab_results !== false) ? '<a href="/lab-results" class="clinic-menu-item"><span>🧪</span> Lab Results</a>' : '') +
         '<a href="/pharmacy-home" class="clinic-menu-item"><span>💊</span> Pharmacy</a>' +
         '<a href="/create-invoice" class="clinic-menu-item"><span>🧾</span> Create Invoice</a>' +
         '<a href="/app" class="clinic-menu-item"><span>⚙️</span> ERPNext Desk</a>' +

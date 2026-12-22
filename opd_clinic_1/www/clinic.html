@@ -258,6 +258,14 @@ var TILES=[
     action:'Open Doctor Desk'
   },
   {
+    key:'lab_results',
+    title:'Lab Results',
+    href:'/lab-results',
+    icon:'🧪',
+    desc:'Enter lab test results from consultations, edit reports, and print.',
+    action:'Open Lab Results'
+  },
+  {
     key:'pharmacy',
     title:'Pharmacy',
     href:'/pharmacy-home',
@@ -303,6 +311,7 @@ function renderPortal(profile){
     dashboard: profile.can_dashboard !== false,
     registration: true,
     doctor_desk: !!(profile.is_admin || profile.practitioner),
+    lab_results: profile.can_dashboard !== false,
     pharmacy: !!profile.is_admin,
     sales: profile.can_dashboard !== false,
     erpnext: !!(profile.is_admin || profile.can_dashboard)

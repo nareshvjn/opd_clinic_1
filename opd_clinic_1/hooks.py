@@ -313,6 +313,7 @@ fixtures = [
                     "doctor-desk",
                     "doctors",
                     "fee-invoices",
+                    "lab-results",
                     "new-purchase",
                     "new-sale",
                     "pharmacy-home",
@@ -344,4 +345,63 @@ fixtures = [
         ],
     },
     "Server Script",
+    {
+        "dt": "Lab Test UOM",
+        "filters": [
+            [
+                "name",
+                "in",
+                [
+                    "fL",
+                    "pg",
+                    "mEq/L",
+                    "Ratio",
+                    "mL/min/1.73m2",
+                    "mL",
+                    "gm %",
+                    "Million Cells / cumm",
+                    "%",
+                    "Cells / cumm",
+                    "Lakhs Cells / cumm",
+                    "mg / dl",
+                    "/HPF",
+                    "U / L",
+                ],
+            ]
+        ],
+    },
+    {
+        "dt": "Lab Test Sample",
+        "filters": [
+            [
+                "name",
+                "in",
+                [
+                    "Whole Blood (EDTA)",
+                    "Fluoride Plasma",
+                    "Serum",
+                    "Urine",
+                ],
+            ]
+        ],
+    },
+    {
+        "dt": "Lab Test Template",
+        "filters": [
+            [
+                "name",
+                "in",
+                [
+                    "Complete Blood Count",
+                    "Fasting Blood Sugar",
+                    "Post Prandial Blood Sugar",
+                    "Random Blood Glucose",
+                    "Urine Routine",
+                    "Fasting Lipid Profile",
+                    "Renal Function Test",
+                    "Liver function Test",
+                ],
+            ]
+        ],
+    },
 ]

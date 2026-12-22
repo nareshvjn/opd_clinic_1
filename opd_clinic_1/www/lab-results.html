@@ -1,0 +1,1272 @@
+<!-- title: Lab Results -->
+<div id="lr" style="display:none">
+<style>
+html,body{height:auto!important;min-height:100%!important;overflow-y:auto!important}
+#lr{
+  --ink:#11281e;
+  --mute:#546a5f;
+  --line:#cfe0d7;
+  --bg:#f4f9f6;
+  --brand:#125c3a;
+  --brand-dark:#0d3d27;
+  --brand-soft:#edf7f1;
+  --gold:#f1c40f;
+  --err:#c0392b;
+  --err-bg:#fdf2f2;
+  --warn:#b45309;
+  --warn-bg:#fffbeb;
+  --info:#1d4ed8;
+  --info-bg:#eff6ff;
+  --ok:#0f5132;
+  --ok-bg:#e6f4ec;
+  --shadow-sm:0 2px 10px rgba(18,92,58,0.06);
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  box-sizing:border-box;
+  max-width:980px;
+  margin:0 auto;
+  padding:12px 12px 72px;
+  color:var(--ink);
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+#lr *{box-sizing:border-box}
+#lr [hidden]{display:none!important}
+
+/* Header */
+#lr .header{
+  background:linear-gradient(135deg,#0d3d27 0%,#125c3a 100%);
+  color:#fff;
+  border-radius:16px;
+  padding:16px 20px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  box-shadow:var(--shadow-sm);
+}
+#lr .header-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#lr .header h1{margin:0;font-size:1.35rem;font-weight:900;color:#fff!important;line-height:1.2}
+#lr .header p{margin:3px 0 0;font-size:.86rem;color:#d8efe4!important}
+#lr .nav-btns{display:flex;flex-wrap:wrap;gap:8px}
+#lr .nav-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 12px;border-radius:9px;
+  border:1px solid rgba(255,255,255,0.28);
+  background:rgba(255,255,255,0.12);
+  color:#fff!important;text-decoration:none!important;
+  font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+#lr .nav-btn:hover{background:rgba(255,255,255,0.22)}
+#lr .nav-btn.gold{background:var(--gold);color:#2b1d00!important;border-color:var(--gold)}
+
+/* Cards */
+#lr .card{
+  background:#fff;
+  border:1.5px solid var(--line);
+  border-radius:14px;
+  padding:16px 18px;
+  box-shadow:var(--shadow-sm);
+}
+#lr .card-h{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  margin:0 0 12px;flex-wrap:wrap;
+}
+#lr .card-h h2{margin:0;font-size:1.05rem;font-weight:800;color:var(--brand)}
+#lr .sub{font-size:.82rem;color:var(--mute)}
+
+/* Alerts */
+#lr .alert{
+  padding:10px 14px;border-radius:10px;font-size:.88rem;font-weight:600;
+  border:1px solid transparent;
+}
+#lr .alert.ok{background:var(--ok-bg);color:var(--ok);border-color:#b7dfc7}
+#lr .alert.err{background:var(--err-bg);color:var(--err);border-color:#f5c2c0}
+#lr .alert.warn{background:var(--warn-bg);color:var(--warn);border-color:#fde68a}
+
+/* Search */
+#lr .search-wrap{position:relative}
+#lr .search-row{display:flex;gap:8px;align-items:center}
+#lr input,#lr select,#lr textarea{
+  width:100%;
+  padding:9px 11px;
+  border:1.5px solid var(--line);
+  border-radius:9px;
+  font:inherit;
+  font-size:.92rem;
+  color:var(--ink);
+  background:#fff;
+}
+#lr input:focus,#lr select:focus,#lr textarea:focus{
+  outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(18,92,58,0.12);
+}
+#lr label{display:block;font-size:.78rem;font-weight:700;color:var(--mute);margin:0 0 4px}
+#lr .ac-list{
+  position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:50;
+  background:#fff;border:1.5px solid var(--line);border-radius:11px;
+  box-shadow:0 10px 28px rgba(13,61,39,0.14);
+  max-height:280px;overflow-y:auto;
+}
+#lr .ac-item{
+  padding:10px 13px;border-bottom:1px solid #eef5f1;cursor:pointer;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+#lr .ac-item:last-child{border-bottom:0}
+#lr .ac-item:hover{background:var(--brand-soft)}
+#lr .ac-name{font-weight:800;color:var(--ink);font-size:.93rem}
+#lr .ac-meta{font-size:.78rem;color:var(--mute)}
+
+/* Selected patient banner */
+#lr .pt-bar{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  background:var(--brand-soft);border:1.5px solid #b9dac7;border-radius:12px;
+  padding:12px 14px;
+}
+#lr .pt-av{
+  width:42px;height:42px;border-radius:50%;flex:none;
+  background:linear-gradient(135deg,#0d3d27,#125c3a);
+  color:var(--gold);font-weight:900;font-size:1.1rem;
+  display:grid;place-items:center;border:2px solid var(--gold);
+}
+#lr .pt-info{flex:1;min-width:180px}
+#lr .pt-info .pn{font-weight:900;font-size:1.05rem;color:var(--brand-dark)}
+#lr .pt-info .pm{font-size:.82rem;color:var(--mute)}
+
+/* Tabs */
+#lr .tabs{display:flex;gap:6px;border-bottom:1.5px solid var(--line);margin:12px 0 10px}
+#lr .tab{
+  padding:7px 14px;border:0;background:transparent;color:var(--mute);
+  font-weight:800;font-size:.86rem;cursor:pointer;border-bottom:3px solid transparent;
+  margin-bottom:-1.5px;
+}
+#lr .tab.active{color:var(--brand);border-bottom-color:var(--brand)}
+
+/* Buttons */
+#lr .btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  padding:8px 13px;border-radius:9px;border:1.5px solid var(--line);
+  background:#fff;color:var(--ink);font:inherit;font-size:.84rem;font-weight:800;
+  cursor:pointer;text-decoration:none!important;white-space:nowrap;
+}
+#lr .btn:hover{background:#f1f7f3}
+#lr .btn:disabled{opacity:.55;cursor:not-allowed}
+#lr .btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+#lr .btn.pri:hover{background:var(--brand-dark)}
+#lr .btn.gold{background:var(--gold);border-color:#d4ac0d;color:#2b1d00}
+#lr .btn.sm{padding:5px 10px;font-size:.78rem;border-radius:8px}
+#lr .btn.danger{color:var(--err);border-color:#f2c6c4;background:#fff}
+
+/* Badges */
+#lr .badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:800;
+  white-space:nowrap;
+}
+#lr .b-pending{background:var(--warn-bg);color:var(--warn);border:1px solid #fde68a}
+#lr .b-draft{background:var(--info-bg);color:var(--info);border:1px solid #bfdbfe}
+#lr .b-done{background:var(--ok-bg);color:var(--ok);border:1px solid #b7dfc7}
+#lr .b-neutral{background:#f1f5f3;color:var(--mute);border:1px solid var(--line)}
+#lr .b-flag-hi{background:#fee2e2;color:#991b1b;padding:1px 6px;border-radius:4px;font-size:.7rem;font-weight:900}
+#lr .b-flag-lo{background:#dbeafe;color:#1e40af;padding:1px 6px;border-radius:4px;font-size:.7rem;font-weight:900}
+
+/* List items */
+#lr .list{display:flex;flex-direction:column;gap:8px}
+#lr .item-row{
+  border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  background:#fff;transition:border-color .15s,background .15s;
+}
+#lr .item-row.clickable{cursor:pointer}
+#lr .item-row.clickable:hover{border-color:var(--brand);background:var(--brand-soft)}
+#lr .item-main{min-width:200px;flex:1}
+#lr .item-title{font-weight:800;font-size:.94rem;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#lr .item-meta{font-size:.79rem;color:var(--mute);margin-top:2px}
+#lr .item-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+/* Manual add bar */
+#lr .add-bar{
+  display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;
+  padding-top:12px;margin-top:12px;border-top:1.5px dashed var(--line);
+}
+#lr .add-bar .f-tpl{flex:1;min-width:220px}
+
+/* Editor form */
+#lr .editor-card{border-color:var(--brand);border-width:2px}
+#lr .meta-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;
+}
+#lr .sample-note{
+  font-size:.8rem;color:var(--brand-dark);background:var(--brand-soft);
+  border:1px solid #c5e2d0;border-radius:8px;padding:7px 10px;margin-bottom:12px;
+}
+#lr .res-tbl-wrap{overflow-x:auto;border:1.5px solid var(--line);border-radius:10px}
+#lr .res-tbl{width:100%;border-collapse:collapse;font-size:.86rem}
+#lr .res-tbl th{
+  background:var(--brand-soft);color:var(--brand-dark);
+  text-align:left;padding:8px 10px;font-weight:800;font-size:.76rem;
+  text-transform:uppercase;letter-spacing:.03em;border-bottom:1.5px solid var(--line);
+}
+#lr .res-tbl td{padding:7px 9px;border-bottom:1px solid #edf3ef;vertical-align:top}
+#lr .res-tbl tr:last-child td{border-bottom:0}
+#lr .res-tbl .ev-name{font-weight:700;color:var(--ink)}
+#lr .res-tbl .req{color:var(--err);font-weight:900;margin-left:2px}
+#lr .res-tbl .val-wrap{display:flex;align-items:center;gap:6px;min-width:130px}
+#lr .res-tbl input.res-in{padding:6px 8px;font-size:.9rem;font-weight:700;min-width:95px}
+#lr .res-tbl input.res-in.abn{border-color:#dc2626;background:#fef2f2;color:#991b1b}
+#lr .res-tbl input.cmt-in{padding:6px 8px;font-size:.82rem;min-width:110px}
+#lr .res-tbl .uom{white-space:nowrap;color:var(--mute);font-weight:600;font-size:.82rem}
+#lr .res-tbl .ref{font-size:.77rem;color:var(--mute);white-space:pre-line;min-width:130px;line-height:1.35}
+#lr .desc-grid{display:flex;flex-direction:column;gap:10px}
+#lr .editor-actions{
+  display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;
+  margin-top:16px;padding-top:14px;border-top:1.5px solid var(--line);
+}
+#lr .empty{text-align:center;padding:24px 12px;color:var(--mute);font-size:.88rem}
+#lr .muted-pill{font-size:.72rem;background:#eef5f1;color:var(--brand-dark);padding:2px 7px;border-radius:6px;font-weight:700}
+
+/* Mobile */
+@media(max-width:680px){
+  #lr{padding:8px 8px 64px;gap:10px}
+  #lr .header{padding:13px 14px}
+  #lr .header h1{font-size:1.15rem}
+  #lr .card{padding:13px 12px}
+  #lr .meta-grid{grid-template-columns:1fr 1fr}
+  #lr .res-tbl thead{display:none}
+  #lr .res-tbl,#lr .res-tbl tbody,#lr .res-tbl tr,#lr .res-tbl td{display:block;width:100%}
+  #lr .res-tbl tr{padding:10px;border-bottom:1.5px solid var(--line)}
+  #lr .res-tbl td{padding:3px 0;border:0}
+  #lr .res-tbl td[data-lbl]:before{
+    content:attr(data-lbl) ": ";font-weight:700;color:var(--mute);font-size:.74rem;
+  }
+  #lr .editor-actions{justify-content:stretch}
+  #lr .editor-actions .btn{flex:1 1 46%}
+}
+
+/* Print Sheet (hidden on screen, printed cleanly on A4) */
+#lr-print-sheet{display:none}
+@media print{
+  @page{size:A4 portrait;margin:10mm}
+  body *{visibility:hidden!important}
+  #lr-print-sheet,#lr-print-sheet *{visibility:visible!important}
+  #lr-print-sheet{
+    display:block!important;
+    position:fixed;left:0;top:0;width:100%;background:#fff;color:#000;
+    font-family:Arial,Helvetica,sans-serif;font-size:9.5pt;line-height:1.35;
+    padding:0;margin:0;
+  }
+  #lr-print-sheet .lp-head{
+    display:flex;align-items:center;gap:14px;
+    border-bottom:2pt solid #125c3a;padding-bottom:8pt;margin-bottom:10pt;
+  }
+  #lr-print-sheet .lp-logo{max-height:18mm;max-width:26mm;object-fit:contain}
+  #lr-print-sheet .lp-co h1{margin:0;font-size:15pt;color:#125c3a!important;font-weight:900;letter-spacing:.3px}
+  #lr-print-sheet .lp-co div{font-size:8pt;color:#333}
+  #lr-print-sheet .lp-title{
+    margin-left:auto;text-align:right;
+  }
+  #lr-print-sheet .lp-title b{display:block;font-size:11pt;color:#0d3d27;letter-spacing:.6px}
+  #lr-print-sheet .lp-title span{font-size:8pt;color:#555}
+  #lr-print-sheet .lp-info{
+    width:100%;border-collapse:collapse;margin-bottom:10pt;
+    border:0.8pt solid #999;font-size:8.5pt;
+  }
+  #lr-print-sheet .lp-info td{padding:3.5pt 6pt;border:0.5pt solid #ccc;vertical-align:top}
+  #lr-print-sheet .lp-info .k{font-weight:bold;color:#333;width:15%;white-space:nowrap}
+  #lr-print-sheet .lp-sec-h{
+    background:#edf7f1;border:0.8pt solid #125c3a;padding:4pt 8pt;
+    font-weight:bold;font-size:9.5pt;color:#0d3d27;margin-bottom:0;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+  #lr-print-sheet .lp-res{width:100%;border-collapse:collapse;font-size:8.8pt;margin-bottom:10pt}
+  #lr-print-sheet .lp-res th{
+    border:0.7pt solid #444;padding:4.5pt 6pt;text-align:left;
+    background:#f4f7f5;font-size:8pt;text-transform:uppercase;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+  #lr-print-sheet .lp-res td{border:0.5pt solid #aaa;padding:4.5pt 6pt;vertical-align:top}
+  #lr-print-sheet .lp-res .ref{font-size:7.6pt;color:#444;white-space:pre-line}
+  #lr-print-sheet .lp-res .val{font-weight:bold}
+  #lr-print-sheet .lp-res .abn{color:#b91c1c;font-weight:900}
+  #lr-print-sheet .lp-desc{border:0.6pt solid #aaa;padding:8pt;margin-bottom:10pt;white-space:pre-wrap;font-size:9pt}
+  #lr-print-sheet .lp-cmt{margin:8pt 0 14pt;font-size:8.6pt;white-space:pre-wrap}
+  #lr-print-sheet .lp-sign{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    margin-top:26pt;padding-top:6pt;font-size:8.2pt;
+  }
+  #lr-print-sheet .lp-sign .sbox{text-align:center;min-width:45mm;border-top:0.7pt solid #444;padding-top:3pt;font-weight:bold}
+  #lr-print-sheet .lp-foot{
+    margin-top:14pt;border-top:0.6pt solid #bbb;padding-top:4pt;
+    font-size:7pt;color:#666;display:flex;justify-content:space-between;
+  }
+}
+</style>
+
+<!-- Header Banner -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>🧪 Lab Results</h1>
+      <p>Grab ordered tests from consultations, enter or edit results, and print lab reports</p>
+    </div>
+    <a href="/clinic" class="nav-btn">🏠 Home</a>
+  </div>
+  <div class="nav-btns">
+    <a href="/dashboard" class="nav-btn gold">📊 Dashboard</a>
+    <a href="/doctor-desk" class="nav-btn">🩺 Doctor Desk</a>
+    <a href="/registration" class="nav-btn">🏥 Registration</a>
+  </div>
+</div>
+
+<div id="lr-alert" class="alert" hidden></div>
+
+<!-- Patient Selection Card -->
+<div class="card">
+  <div class="card-h">
+    <h2>1. Select Patient</h2>
+    <button type="button" class="btn sm" id="btn-refresh-meta">↻ Refresh</button>
+  </div>
+
+  <div id="pt-search-box" class="search-wrap">
+    <div class="search-row">
+      <input id="pt-search" type="text" placeholder="Search patient by name, mobile, or Patient ID..." autocomplete="off">
+      <button type="button" class="btn pri" id="btn-pt-search">Search</button>
+    </div>
+    <div id="pt-ac" class="ac-list" hidden></div>
+  </div>
+
+  <div id="pt-selected" class="pt-bar" hidden>
+    <div class="pt-av" id="pt-av">P</div>
+    <div class="pt-info">
+      <div class="pn" id="pt-name">—</div>
+      <div class="pm" id="pt-meta">—</div>
+    </div>
+    <button type="button" class="btn sm" id="btn-pt-change">Change Patient</button>
+  </div>
+
+  <!-- Quick pick lists shown when no patient is selected -->
+  <div id="lr-quick-area">
+    <div class="tabs">
+      <button type="button" class="tab active" data-qtab="orders">Ordered Tests from Consultation</button>
+      <button type="button" class="tab" data-qtab="reports">Recent Lab Reports</button>
+    </div>
+    <div id="qtab-orders" class="list">
+      <div class="empty">Loading recent consultation lab orders…</div>
+    </div>
+    <div id="qtab-reports" class="list" hidden>
+      <div class="empty">Loading recent lab reports…</div>
+    </div>
+  </div>
+</div>
+
+<!-- Patient Ordered Tests Card -->
+<div class="card" id="card-orders" hidden>
+  <div class="card-h">
+    <div>
+      <h2>2. Tests Ordered in Consultation</h2>
+      <div class="sub" id="orders-sub">Pulls all lab orders recorded on consultation encounters</div>
+    </div>
+  </div>
+  <div id="ordered-list" class="list"></div>
+
+  <div class="add-bar">
+    <div class="f-tpl">
+      <label for="sel-tpl">Add / Enter Test Manually</label>
+      <select id="sel-tpl">
+        <option value="">-- Select Lab Test Template --</option>
+      </select>
+    </div>
+    <button type="button" class="btn gold" id="btn-add-manual">+ Enter Result</button>
+  </div>
+</div>
+
+<!-- Result Entry / Edit Card -->
+<div class="card editor-card" id="card-editor" hidden>
+  <div class="card-h">
+    <div>
+      <h2 id="ed-title">Enter Lab Result</h2>
+      <div class="sub" id="ed-sub"></div>
+    </div>
+    <div id="ed-status-wrap"></div>
+  </div>
+
+  <div id="ed-amend-note" class="alert warn" style="margin-bottom:12px" hidden>
+    Editing a completed report will cancel the previous version and save a new amended Lab Test for audit trail.
+  </div>
+
+  <div class="meta-grid">
+    <div>
+      <label for="ed-date">Test Date</label>
+      <input id="ed-date" type="date">
+    </div>
+    <div>
+      <label for="ed-time">Time</label>
+      <input id="ed-time" type="time">
+    </div>
+    <div>
+      <label for="ed-prac">Requesting Doctor</label>
+      <select id="ed-prac">
+        <option value="">-- Select Doctor --</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="ed-sample" class="sample-note" hidden></div>
+
+  <div id="ed-normal-wrap" hidden>
+    <div class="res-tbl-wrap">
+      <table class="res-tbl">
+        <thead>
+          <tr>
+            <th style="width:28%">Parameter</th>
+            <th style="width:22%">Result</th>
+            <th style="width:12%">Unit</th>
+            <th style="width:24%">Normal Range</th>
+            <th style="width:14%">Note</th>
+          </tr>
+        </thead>
+        <tbody id="ed-normal-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="ed-desc-items-wrap" class="desc-grid" style="margin-top:12px" hidden></div>
+
+  <div id="ed-desc-wrap" style="margin-top:12px" hidden>
+    <label for="ed-desc-text">Descriptive Result / Findings</label>
+    <textarea id="ed-desc-text" rows="5" placeholder="Enter findings, observations, or impression..."></textarea>
+  </div>
+
+  <div style="margin-top:12px">
+    <label for="ed-comment">Lab Comments / Impression</label>
+    <textarea id="ed-comment" rows="2" placeholder="Optional clinical comments or interpretation..."></textarea>
+  </div>
+
+  <div class="editor-actions">
+    <button type="button" class="btn" id="btn-ed-cancel">Close</button>
+    <button type="button" class="btn" id="btn-ed-print">🖨️ Print</button>
+    <a class="btn" id="btn-ed-pdf" target="_blank" rel="noopener" hidden>📄 Frappe PDF</a>
+    <button type="button" class="btn" id="btn-ed-draft">Save Draft</button>
+    <button type="button" class="btn pri" id="btn-ed-submit">Save &amp; Complete</button>
+  </div>
+</div>
+
+<!-- Saved Lab Reports History Card -->
+<div class="card" id="card-history" hidden>
+  <div class="card-h">
+    <h2>3. Saved Lab Reports</h2>
+    <div class="sub" id="hist-sub">Edit or print saved results for this patient</div>
+  </div>
+  <div id="history-list" class="list"></div>
+</div>
+
+</div>
+
+<!-- Printable Report Sheet (outside #lr display:none so @media print always works) -->
+<div id="lr-print-sheet"></div>
+
+<script>
+(function(){
+var root = document.getElementById('lr');
+function goLogin(){
+  window.location.replace('/login?redirect-to=' + encodeURIComponent(window.location.pathname + window.location.search));
+}
+function getCookie(n){
+  var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)'));
+  return m ? decodeURIComponent(m[1]) : '';
+}
+function checkAuthCookie(){
+  var u = getCookie('user_id');
+  if(!u || u === 'Guest'){ goLogin(); return false; }
+  return true;
+}
+if(!checkAuthCookie()) return;
+window.addEventListener('pageshow', function(e){
+  if(e && e.persisted) checkAuthCookie();
+});
+
+var $ = function(s){ return document.querySelector('#lr ' + s); };
+function esc(s){
+  var d = document.createElement('div');
+  d.textContent = s == null ? '' : String(s);
+  return d.innerHTML;
+}
+function showAlert(msg, kind){
+  var el = $('#lr-alert');
+  if(!el) return;
+  if(!msg){ el.hidden = true; el.textContent = ''; return; }
+  el.className = 'alert ' + (kind || 'ok');
+  el.textContent = msg;
+  el.hidden = false;
+  el.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+var STATE = {
+  csrf: '',
+  today: '',
+  nowtime: '',
+  company_info: {},
+  practitioners: [],
+  templates: [],
+  recent_orders: [],
+  recent_reports: [],
+  patient: null,
+  encounter_filter: '',
+  ordered_tests: [],
+  lab_tests: [],
+  editor: null
+};
+
+var params = new URLSearchParams(window.location.search);
+
+function apiGet(method, args){
+  var qs = new URLSearchParams(args || {}).toString();
+  var url = '/api/method/' + method + (qs ? '?' + qs : '');
+  return fetch(url, {
+    headers:{Accept:'application/json'},
+    credentials:'same-origin',
+    cache:'no-store'
+  }).then(handleResp);
+}
+function apiPost(method, body){
+  var fd = new URLSearchParams();
+  Object.keys(body || {}).forEach(function(k){
+    if(body[k] !== undefined && body[k] !== null) fd.append(k, body[k]);
+  });
+  return fetch('/api/method/' + method, {
+    method:'POST',
+    headers:{
+      'Accept':'application/json',
+      'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8',
+      'X-Frappe-CSRF-Token': STATE.csrf || getCookie('csrf_token') || ''
+    },
+    credentials:'same-origin',
+    body: fd.toString()
+  }).then(handleResp);
+}
+function handleResp(r){
+  if(r.status === 401 || r.status === 403){
+    goLogin();
+    throw new Error('Session expired. Please log in again.');
+  }
+  return r.json().then(function(j){
+    if(!r.ok || (j && j.exc_type)){
+      var msg = 'Request failed.';
+      if(j && j._server_messages){
+        try{
+          var arr = JSON.parse(j._server_messages);
+          var first = typeof arr[0] === 'string' ? JSON.parse(arr[0]) : arr[0];
+          if(first && first.message) msg = first.message.replace(/<[^>]+>/g,'');
+        }catch(e){}
+      }else if(j && j.exception){
+        msg = String(j.exception).split(':').slice(1).join(':').trim() || j.exception;
+      }else if(j && j.message && typeof j.message === 'string'){
+        msg = j.message;
+      }
+      throw new Error(msg);
+    }
+    return j.message;
+  });
+}
+
+function fmtDate(d){
+  if(!d) return '';
+  var p = String(d).slice(0,10).split('-');
+  if(p.length !== 3) return d;
+  return p[2] + '/' + p[1] + '/' + p[0];
+}
+
+function statusBadge(st){
+  var s = String(st || 'Pending');
+  if(s === 'Completed' || s === 'Approved') return '<span class="badge b-done">✓ ' + esc(s) + '</span>';
+  if(s === 'Draft') return '<span class="badge b-draft">● Draft</span>';
+  return '<span class="badge b-pending">⏳ ' + esc(s) + '</span>';
+}
+
+/* Simple numeric range flag detector for immediate visual guidance */
+function checkRangeFlag(valStr, rangeStr){
+  var v = String(valStr || '').trim().replace(/,/g,'');
+  if(!v || isNaN(Number(v))) return '';
+  var n = Number(v);
+  var r = String(rangeStr || '');
+  // Match first simple line like "70 - 100 mg/dl" or "4,000 - 11,000" (ignore multi-sex lines starting with Male:/Female:)
+  var lines = r.split(/\n+/).map(function(x){ return x.trim(); }).filter(Boolean);
+  var patSex = (STATE.patient && STATE.patient.sex) ? STATE.patient.sex.toLowerCase() : '';
+  var target = '';
+  for(var i=0;i<lines.length;i++){
+    var l = lines[i].toLowerCase();
+    if(patSex && l.indexOf(patSex) === 0){ target = lines[i]; break; }
+  }
+  if(!target && lines.length){
+    var first = lines[0];
+    if(!/^(male|female)/i.test(first)) target = first;
+  }
+  if(!target) return '';
+  target = target.replace(/,/g,'');
+  var mBetween = target.match(/(-?\d+(?:\.\d+)?)\s*(?:-|–|to)\s*(-?\d+(?:\.\d+)?)/i);
+  if(mBetween){
+    var lo = Number(mBetween[1]), hi = Number(mBetween[2]);
+    if(n < lo) return 'L';
+    if(n > hi) return 'H';
+    return '';
+  }
+  var mLt = target.match(/<\s*=?\s*(-?\d+(?:\.\d+)?)/);
+  if(mLt && n > Number(mLt[1])) return 'H';
+  var mGt = target.match(/>\s*=?\s*(-?\d+(?:\.\d+)?)/);
+  if(mGt && n < Number(mGt[1])) return 'L';
+  return '';
+}
+
+function loadMeta(){
+  return apiGet('lab_meta').then(function(m){
+    STATE.csrf = m.csrf || STATE.csrf;
+    STATE.today = m.today || '';
+    STATE.nowtime = (m.nowtime || '').slice(0,5);
+    STATE.company_info = m.company_info || {};
+    STATE.practitioners = m.practitioners || [];
+    STATE.templates = m.templates || [];
+    STATE.recent_orders = m.recent_orders || [];
+    STATE.recent_reports = m.recent_reports || [];
+    if(root) root.style.display = '';
+    populateSelects();
+    renderQuickLists();
+  }).catch(function(e){
+    if(root) root.style.display = '';
+    showAlert(e.message || 'Failed to load lab setup.', 'err');
+  });
+}
+
+function populateSelects(){
+  var selTpl = $('#sel-tpl');
+  var curTpl = selTpl.value;
+  var opts = '<option value="">-- Select Lab Test Template --</option>';
+  STATE.templates.forEach(function(t){
+    var lbl = t.lab_test_name || t.name;
+    var extra = t.lab_test_code ? ' (' + t.lab_test_code + ')' : '';
+    var dept = t.department ? ' — ' + t.department : '';
+    opts += '<option value="' + esc(t.name) + '">' + esc(lbl + extra + dept) + '</option>';
+  });
+  selTpl.innerHTML = opts;
+  if(curTpl) selTpl.value = curTpl;
+
+  var selPrac = $('#ed-prac');
+  var curPrac = selPrac.value;
+  var popts = '<option value="">-- Select Doctor --</option>';
+  STATE.practitioners.forEach(function(p){
+    popts += '<option value="' + esc(p.name) + '">' + esc(p.practitioner_name || p.name) + '</option>';
+  });
+  selPrac.innerHTML = popts;
+  if(curPrac) selPrac.value = curPrac;
+}
+
+function renderQuickLists(){
+  var oEl = $('#qtab-orders');
+  if(!STATE.recent_orders.length){
+    oEl.innerHTML = '<div class="empty">No lab orders found in recent consultations yet. Search a patient above to add a test manually.</div>';
+  }else{
+    oEl.innerHTML = STATE.recent_orders.map(function(o){
+      var st = o.pending_tests > 0
+        ? '<span class="badge b-pending">' + o.pending_tests + ' Pending</span>'
+        : (o.draft_tests > 0
+          ? '<span class="badge b-draft">' + o.draft_tests + ' Draft</span>'
+          : '<span class="badge b-done">✓ All Done</span>');
+      var testsTxt = (o.tests || []).join(', ');
+      return '<div class="item-row clickable" data-pick-patient="' + esc(o.patient) + '" data-pick-enc="' + esc(o.encounter) + '">' +
+        '<div class="item-main">' +
+          '<div class="item-title">' + esc(o.patient_name || o.patient) +
+            (o.patient_uid ? ' <span class="muted-pill">' + esc(o.patient_uid) + '</span>' : '') +
+            ' ' + st +
+          '</div>' +
+          '<div class="item-meta">' + esc(fmtDate(o.encounter_date)) +
+            ' • ' + esc(o.encounter) +
+            (o.practitioner_name ? ' • Dr. ' + esc(o.practitioner_name) : '') +
+            (o.mobile ? ' • ' + esc(o.mobile) : '') +
+          '</div>' +
+          '<div class="item-meta" style="color:#125c3a;font-weight:700;margin-top:3px">Tests: ' + esc(testsTxt) + '</div>' +
+        '</div>' +
+        '<div class="item-actions"><span class="btn sm pri">Open →</span></div>' +
+      '</div>';
+    }).join('');
+    oEl.querySelectorAll('[data-pick-patient]').forEach(function(row){
+      row.onclick = function(){
+        selectPatient(row.getAttribute('data-pick-patient'), '');
+      };
+    });
+  }
+
+  var rEl = $('#qtab-reports');
+  if(!STATE.recent_reports.length){
+    rEl.innerHTML = '<div class="empty">No lab reports entered yet.</div>';
+  }else{
+    rEl.innerHTML = STATE.recent_reports.map(function(rep){
+      return '<div class="item-row">' +
+        '<div class="item-main">' +
+          '<div class="item-title">' + esc(rep.lab_test_name || rep.template) + ' ' + statusBadge(rep.status) + '</div>' +
+          '<div class="item-meta">' + esc(rep.patient_name || rep.patient) +
+            ' • ' + esc(rep.name) +
+            ' • ' + esc(fmtDate(rep.date)) +
+            (rep.practitioner_name ? ' • Dr. ' + esc(rep.practitioner_name) : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="item-actions">' +
+          '<button type="button" class="btn sm" data-qedit-pat="' + esc(rep.patient) + '" data-qedit-lt="' + esc(rep.name) + '">Edit</button>' +
+          '<button type="button" class="btn sm pri" data-qprint-pat="' + esc(rep.patient) + '" data-qprint-lt="' + esc(rep.name) + '">🖨️ Print</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    rEl.querySelectorAll('[data-qedit-lt]').forEach(function(btn){
+      btn.onclick = function(){
+        var pat = btn.getAttribute('data-qedit-pat');
+        var lt = btn.getAttribute('data-qedit-lt');
+        selectPatient(pat, '', function(){ openEditorByLabTest(lt); });
+      };
+    });
+    rEl.querySelectorAll('[data-qprint-lt]').forEach(function(btn){
+      btn.onclick = function(){
+        var pat = btn.getAttribute('data-qprint-pat');
+        var lt = btn.getAttribute('data-qprint-lt');
+        selectPatient(pat, '', function(){ printSavedLabTest(lt); });
+      };
+    });
+  }
+}
+
+/* Patient search */
+var searchTimer = null;
+function doPatientSearch(){
+  var q = ($('#pt-search').value || '').trim();
+  var ac = $('#pt-ac');
+  if(q.length < 2){
+    ac.hidden = true;
+    ac.innerHTML = '';
+    return;
+  }
+  apiGet('appt_search', {query: q}).then(function(res){
+    var list = (res && res.patients) || [];
+    if(!list.length){
+      ac.innerHTML = '<div class="ac-item"><div class="ac-meta">No matching patients found.</div></div>';
+      ac.hidden = false;
+      return;
+    }
+    ac.innerHTML = list.map(function(p){
+      var meta = [
+        p.uid || p.id,
+        p.age != null ? p.age + ' yrs' : '',
+        p.sex || '',
+        p.mobile || ''
+      ].filter(Boolean).join(' • ');
+      return '<div class="ac-item" data-pid="' + esc(p.id) + '">' +
+        '<div><div class="ac-name">' + esc(p.name) + '</div><div class="ac-meta">' + esc(meta) + '</div></div>' +
+        '<span class="btn sm pri">Select</span>' +
+      '</div>';
+    }).join('');
+    ac.hidden = false;
+    ac.querySelectorAll('[data-pid]').forEach(function(it){
+      it.onclick = function(){
+        ac.hidden = true;
+        selectPatient(it.getAttribute('data-pid'), '');
+      };
+    });
+  }).catch(function(e){
+    showAlert(e.message, 'err');
+  });
+}
+
+$('#pt-search').addEventListener('input', function(){
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(doPatientSearch, 250);
+});
+$('#pt-search').addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){ e.preventDefault(); doPatientSearch(); }
+});
+$('#btn-pt-search').onclick = doPatientSearch;
+document.addEventListener('click', function(e){
+  if(!e.target.closest || !e.target.closest('#pt-search-box')){
+    $('#pt-ac').hidden = true;
+  }
+});
+
+$('#btn-pt-change').onclick = function(){
+  STATE.patient = null;
+  STATE.encounter_filter = '';
+  STATE.ordered_tests = [];
+  STATE.lab_tests = [];
+  STATE.editor = null;
+  $('#pt-selected').hidden = true;
+  $('#pt-search-box').hidden = false;
+  $('#lr-quick-area').hidden = false;
+  $('#card-orders').hidden = true;
+  $('#card-editor').hidden = true;
+  $('#card-history').hidden = true;
+  $('#pt-search').value = '';
+  $('#pt-search').focus();
+  showAlert('');
+  loadMeta();
+};
+
+$('#btn-refresh-meta').onclick = function(){
+  showAlert('');
+  if(STATE.patient){
+    selectPatient(STATE.patient.id, STATE.encounter_filter);
+  }else{
+    loadMeta();
+  }
+};
+
+document.querySelectorAll('#lr .tab').forEach(function(tab){
+  tab.onclick = function(){
+    var k = tab.getAttribute('data-qtab');
+    document.querySelectorAll('#lr .tab').forEach(function(t){ t.classList.toggle('active', t === tab); });
+    $('#qtab-orders').hidden = (k !== 'orders');
+    $('#qtab-reports').hidden = (k !== 'reports');
+  };
+});
+
+function selectPatient(patId, encFilter, afterFn){
+  if(!patId) return;
+  showAlert('');
+  var args = {patient: patId};
+  if(encFilter) args.encounter = encFilter;
+  apiGet('lab_load', args).then(function(res){
+    STATE.patient = res.patient;
+    STATE.encounter_filter = encFilter || '';
+    STATE.ordered_tests = res.ordered_tests || [];
+    STATE.lab_tests = res.lab_tests || [];
+
+    var p = STATE.patient;
+    $('#pt-av').textContent = ((p.name || 'P').charAt(0)).toUpperCase();
+    $('#pt-name').textContent = p.name + (p.uid ? ' (' + p.uid + ')' : '');
+    $('#pt-meta').textContent = [p.age, p.sex, p.mobile, p.id !== p.name ? p.id : ''].filter(Boolean).join(' • ');
+
+    $('#pt-search-box').hidden = true;
+    $('#lr-quick-area').hidden = true;
+    $('#pt-selected').hidden = false;
+    $('#card-orders').hidden = false;
+    $('#card-history').hidden = false;
+
+    renderOrderedTests();
+    renderHistory();
+    if(typeof afterFn === 'function') afterFn();
+  }).catch(function(e){
+    showAlert(e.message || 'Failed to load patient lab data.', 'err');
+  });
+}
+
+function renderOrderedTests(){
+  var el = $('#ordered-list');
+  if(!STATE.ordered_tests.length){
+    el.innerHTML = '<div class="empty">No lab tests ordered from consultation encounters for this patient yet. Use <b>Add / Enter Test Manually</b> below.</div>';
+    return;
+  }
+  el.innerHTML = STATE.ordered_tests.map(function(o, idx){
+    var actBtns = '';
+    if(o.lab_test){
+      actBtns += '<button type="button" class="btn sm" data-o-edit="' + esc(o.lab_test) + '">✏️ Edit Result</button>';
+      actBtns += '<button type="button" class="btn sm pri" data-o-print="' + esc(o.lab_test) + '">🖨️ Print</button>';
+    }else if(o.template_found){
+      actBtns += '<button type="button" class="btn sm pri" data-o-enter="' + idx + '">Enter Result</button>';
+    }else{
+      actBtns += '<span class="badge b-neutral">Template not found</span>';
+    }
+    return '<div class="item-row">' +
+      '<div class="item-main">' +
+        '<div class="item-title">' + esc(o.lab_test_name || o.lab_test_code) + ' ' + statusBadge(o.lab_status) +
+          (o.department ? ' <span class="muted-pill">' + esc(o.department) + '</span>' : '') +
+        '</div>' +
+        '<div class="item-meta">' +
+          'Ordered ' + esc(fmtDate(o.encounter_date)) +
+          ' • ' + esc(o.encounter) +
+          (o.practitioner_name ? ' • Dr. ' + esc(o.practitioner_name) : '') +
+          (o.sample ? ' • Sample: ' + esc(o.sample) : '') +
+          (o.lab_test ? ' • Report: ' + esc(o.lab_test) : '') +
+        '</div>' +
+        (o.comment ? '<div class="item-meta" style="color:#b45309">Doctor note: ' + esc(o.comment) + '</div>' : '') +
+      '</div>' +
+      '<div class="item-actions">' + actBtns + '</div>' +
+    '</div>';
+  }).join('');
+
+  el.querySelectorAll('[data-o-enter]').forEach(function(btn){
+    btn.onclick = function(){
+      var o = STATE.ordered_tests[Number(btn.getAttribute('data-o-enter'))];
+      if(o) openEditorByTemplate(o.template, o.prescription, o.practitioner);
+    };
+  });
+  el.querySelectorAll('[data-o-edit]').forEach(function(btn){
+    btn.onclick = function(){ openEditorByLabTest(btn.getAttribute('data-o-edit')); };
+  });
+  el.querySelectorAll('[data-o-print]').forEach(function(btn){
+    btn.onclick = function(){ printSavedLabTest(btn.getAttribute('data-o-print')); };
+  });
+}
+
+function renderHistory(){
+  var el = $('#history-list');
+  if(!STATE.lab_tests.length){
+    el.innerHTML = '<div class="empty">No lab reports saved for this patient yet.</div>';
+    return;
+  }
+  el.innerHTML = STATE.lab_tests.map(function(lt){
+    var countTxt = '';
+    if(lt.normal_items && lt.normal_items.length){
+      var filled = lt.normal_items.filter(function(r){ return String(r.result_value || '').trim() !== ''; }).length;
+      countTxt = filled + '/' + lt.normal_items.length + ' values';
+    }
+    var pdfUrl = '/printview?doctype=' + encodeURIComponent('Lab Test') + '&name=' + encodeURIComponent(lt.name) + '&format=' + encodeURIComponent('Lab Test Print') + '&trigger_print=1';
+    return '<div class="item-row">' +
+      '<div class="item-main">' +
+        '<div class="item-title">' + esc(lt.lab_test_name || lt.template) + ' ' + statusBadge(lt.status) +
+          (lt.amended_from ? ' <span class="muted-pill">Amended</span>' : '') +
+        '</div>' +
+        '<div class="item-meta">' +
+          esc(lt.name) +
+          ' • ' + esc(fmtDate(lt.date)) +
+          (lt.department ? ' • ' + esc(lt.department) : '') +
+          (lt.practitioner_name ? ' • Dr. ' + esc(lt.practitioner_name) : '') +
+          (countTxt ? ' • ' + esc(countTxt) : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="item-actions">' +
+        '<button type="button" class="btn sm" data-h-edit="' + esc(lt.name) + '">✏️ Edit</button>' +
+        '<button type="button" class="btn sm pri" data-h-print="' + esc(lt.name) + '">🖨️ Print</button>' +
+        '<a class="btn sm" href="' + pdfUrl + '" target="_blank" rel="noopener">📄 PDF</a>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  el.querySelectorAll('[data-h-edit]').forEach(function(btn){
+    btn.onclick = function(){ openEditorByLabTest(btn.getAttribute('data-h-edit')); };
+  });
+  el.querySelectorAll('[data-h-print]').forEach(function(btn){
+    btn.onclick = function(){ printSavedLabTest(btn.getAttribute('data-h-print')); };
+  });
+}
+
+$('#btn-add-manual').onclick = function(){
+  var tpl = $('#sel-tpl').value;
+  if(!tpl){ showAlert('Please select a Lab Test Template first.', 'err'); return; }
+  openEditorByTemplate(tpl, '', '');
+};
+
+function openEditorByTemplate(tplName, rxId, pracId){
+  showAlert('');
+  apiGet('lab_template_detail', {template: tplName}).then(function(det){
+    det.prescription = rxId || '';
+    det.practitioner = pracId || det.practitioner || (STATE.practitioners.length === 1 ? STATE.practitioners[0].name : '');
+    det.date = det.date || STATE.today;
+    det.time = (det.time || STATE.nowtime || '').slice(0,5);
+    renderEditor(det);
+  }).catch(function(e){
+    showAlert(e.message || 'Failed to load test template.', 'err');
+  });
+}
+
+function openEditorByLabTest(ltId){
+  showAlert('');
+  apiGet('lab_template_detail', {lab_test: ltId}).then(function(det){
+    det.time = (det.time || '').slice(0,5);
+    renderEditor(det);
+  }).catch(function(e){
+    showAlert(e.message || 'Failed to load lab report.', 'err');
+  });
+}
+
+function renderEditor(det){
+  STATE.editor = det;
+  $('#card-editor').hidden = false;
+  $('#ed-title').textContent = (det.lab_test ? 'Edit: ' : 'Enter: ') + (det.lab_test_name || det.template);
+  $('#ed-sub').textContent = [det.department, det.lab_test ? 'Report ' + det.lab_test : 'New Report', det.amended_from ? 'Amended from ' + det.amended_from : ''].filter(Boolean).join(' • ');
+  $('#ed-status-wrap').innerHTML = det.lab_test ? statusBadge(det.status) : '<span class="badge b-neutral">New</span>';
+  $('#ed-amend-note').hidden = (det.docstatus !== 1);
+
+  $('#ed-date').value = det.date || STATE.today;
+  $('#ed-time').value = (det.time || STATE.nowtime || '').slice(0,5);
+  $('#ed-prac').value = det.practitioner || '';
+
+  var sEl = $('#ed-sample');
+  if(det.sample_info || det.sample_details){
+    sEl.textContent = 'Sample: ' + (det.sample_info || '') + (det.sample_details ? ' — ' + det.sample_details : '');
+    sEl.hidden = false;
+  }else{
+    sEl.hidden = true;
+  }
+
+  // Normal rows table
+  var nWrap = $('#ed-normal-wrap');
+  var nBody = $('#ed-normal-body');
+  var nItems = det.normal_items || [];
+  if(nItems.length){
+    nWrap.hidden = false;
+    nBody.innerHTML = nItems.map(function(row, i){
+      var flag = checkRangeFlag(row.result_value, row.normal_range);
+      var flagHtml = flag === 'H' ? '<span class="b-flag-hi">HIGH</span>' : (flag === 'L' ? '<span class="b-flag-lo">LOW</span>' : '');
+      return '<tr>' +
+        '<td data-lbl="Parameter"><div class="ev-name">' + esc(row.event || row.lab_test_name) + (row.allow_blank ? '' : '<span class="req">*</span>') + '</div></td>' +
+        '<td data-lbl="Result"><div class="val-wrap">' +
+          '<input class="res-in' + (flag ? ' abn' : '') + '" type="text" data-nval="' + i + '" value="' + esc(row.result_value) + '" placeholder="Result">' +
+          '<span data-nflag="' + i + '">' + flagHtml + '</span>' +
+        '</div></td>' +
+        '<td data-lbl="Unit" class="uom">' + esc(row.uom) + '</td>' +
+        '<td data-lbl="Range" class="ref">' + esc(row.normal_range) + '</td>' +
+        '<td data-lbl="Note"><input class="cmt-in" type="text" data-ncmt="' + i + '" value="' + esc(row.comment) + '" placeholder="Optional"></td>' +
+      '</tr>';
+    }).join('');
+    nBody.querySelectorAll('[data-nval]').forEach(function(inp){
+      inp.addEventListener('input', function(){
+        var idx = Number(inp.getAttribute('data-nval'));
+        var r = STATE.editor.normal_items[idx];
+        r.result_value = inp.value;
+        var fl = checkRangeFlag(inp.value, r.normal_range);
+        inp.classList.toggle('abn', !!fl);
+        var flEl = nBody.querySelector('[data-nflag="' + idx + '"]');
+        if(flEl){
+          flEl.innerHTML = fl === 'H' ? '<span class="b-flag-hi">HIGH</span>' : (fl === 'L' ? '<span class="b-flag-lo">LOW</span>' : '');
+        }
+      });
+    });
+    nBody.querySelectorAll('[data-ncmt]').forEach(function(inp){
+      inp.addEventListener('input', function(){
+        var idx = Number(inp.getAttribute('data-ncmt'));
+        STATE.editor.normal_items[idx].comment = inp.value;
+      });
+    });
+  }else{
+    nWrap.hidden = true;
+    nBody.innerHTML = '';
+  }
+
+  // Descriptive child rows
+  var diWrap = $('#ed-desc-items-wrap');
+  var dItems = det.descriptive_items || [];
+  if(dItems.length){
+    diWrap.hidden = false;
+    diWrap.innerHTML = dItems.map(function(row, i){
+      return '<div>' +
+        '<label>' + esc(row.particulars) + (row.allow_blank ? '' : ' *') + '</label>' +
+        '<textarea rows="2" data-dval="' + i + '" placeholder="Enter finding...">' + esc(row.result_value) + '</textarea>' +
+      '</div>';
+    }).join('');
+    diWrap.querySelectorAll('[data-dval]').forEach(function(ta){
+      ta.addEventListener('input', function(){
+        STATE.editor.descriptive_items[Number(ta.getAttribute('data-dval'))].result_value = ta.value;
+      });
+    });
+  }else{
+    diWrap.hidden = true;
+    diWrap.innerHTML = '';
+  }
+
+  var showDesc = (det.mode === 'descriptive' || det.mode === 'mixed' || !nItems.length || !!(det.descriptive_result || '').trim());
+  $('#ed-desc-wrap').hidden = !showDesc;
+  $('#ed-desc-text').value = det.descriptive_result || '';
+  $('#ed-comment').value = det.lab_test_comment || '';
+
+  var pdfBtn = $('#btn-ed-pdf');
+  if(det.lab_test){
+    pdfBtn.href = '/printview?doctype=' + encodeURIComponent('Lab Test') + '&name=' + encodeURIComponent(det.lab_test) + '&format=' + encodeURIComponent('Lab Test Print') + '&trigger_print=1';
+    pdfBtn.hidden = false;
+  }else{
+    pdfBtn.hidden = true;
+  }
+
+  $('#card-editor').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function collectEditorPayload(action){
+  var ed = STATE.editor;
+  return {
+    lab_test: ed.lab_test || '',
+    patient: STATE.patient.id,
+    template: ed.template,
+    prescription: ed.prescription || '',
+    practitioner: $('#ed-prac').value || '',
+    date: $('#ed-date').value || STATE.today,
+    time: $('#ed-time').value || STATE.nowtime,
+    lab_test_comment: $('#ed-comment').value || '',
+    descriptive_result: $('#ed-desc-text').value || '',
+    normal_items: JSON.stringify(ed.normal_items || []),
+    descriptive_items: JSON.stringify(ed.descriptive_items || []),
+    action: action
+  };
+}
+
+function saveEditor(action){
+  if(!STATE.editor || !STATE.patient) return;
+  showAlert('');
+  var bDraft = $('#btn-ed-draft');
+  var bSub = $('#btn-ed-submit');
+  bDraft.disabled = true;
+  bSub.disabled = true;
+  apiPost('lab_save', collectEditorPayload(action)).then(function(res){
+    var msg = (action === 'submit')
+      ? ('Lab result ' + res.lab_test + ' saved & completed' + (res.amended_from ? ' (amended from ' + res.amended_from + ')' : '') + '.')
+      : ('Lab draft ' + res.lab_test + ' saved.');
+    STATE.editor = null;
+    $('#card-editor').hidden = true;
+    selectPatient(STATE.patient.id, STATE.encounter_filter, function(){
+      showAlert(msg, 'ok');
+      var hist = $('#card-history');
+      if(hist) hist.scrollIntoView({behavior:'smooth', block:'nearest'});
+    });
+  }).catch(function(e){
+    showAlert(e.message || 'Failed to save lab result.', 'err');
+  }).finally(function(){
+    bDraft.disabled = false;
+    bSub.disabled = false;
+  });
+}
+
+$('#btn-ed-draft').onclick = function(){ saveEditor('draft'); };
+$('#btn-ed-submit').onclick = function(){ saveEditor('submit'); };
+$('#btn-ed-cancel').onclick = function(){
+  STATE.editor = null;
+  $('#card-editor').hidden = true;
+};
+
+/* Clean A4 printable report builder */
+function buildAndPrintReport(rep){
+  var ci = STATE.company_info || {};
+  var p = STATE.patient || {};
+  var pracName = rep.practitioner_name || '';
+  if(!pracName && rep.practitioner){
+    var hit = STATE.practitioners.find(function(x){ return x.name === rep.practitioner; });
+    pracName = hit ? hit.practitioner_name : rep.practitioner;
+  }
+
+  var rowsHtml = '';
+  var nItems = rep.normal_items || [];
+  if(nItems.length){
+    rowsHtml += '<div class="lp-sec-h">' + esc(rep.lab_test_name || rep.template) + (rep.department ? ' (' + esc(rep.department) + ')' : '') + '</div>';
+    rowsHtml += '<table class="lp-res"><thead><tr>' +
+      '<th style="width:32%">Investigation / Parameter</th>' +
+      '<th style="width:18%">Result</th>' +
+      '<th style="width:13%">Unit</th>' +
+      '<th style="width:27%">Reference Range</th>' +
+      '<th style="width:10%">Note</th>' +
+      '</tr></thead><tbody>';
+    nItems.forEach(function(r){
+      var fl = checkRangeFlag(r.result_value, r.normal_range);
+      var valDisp = esc(r.result_value || '—') + (fl ? ' (' + fl + ')' : '');
+      rowsHtml += '<tr>' +
+        '<td>' + esc(r.event || r.lab_test_name) + '</td>' +
+        '<td class="val' + (fl ? ' abn' : '') + '">' + valDisp + '</td>' +
+        '<td>' + esc(r.uom || '') + '</td>' +
+        '<td class="ref">' + esc(r.normal_range || '') + '</td>' +
+        '<td>' + esc(r.comment || '') + '</td>' +
+      '</tr>';
+    });
+    rowsHtml += '</tbody></table>';
+  }
+
+  var dItems = rep.descriptive_items || [];
+  if(dItems.length){
+    if(!nItems.length) rowsHtml += '<div class="lp-sec-h">' + esc(rep.lab_test_name || rep.template) + '</div>';
+    rowsHtml += '<table class="lp-res"><tbody>';
+    dItems.forEach(function(d){
+      rowsHtml += '<tr><th style="width:32%">' + esc(d.particulars) + '</th><td>' + esc(d.result_value || '—') + '</td></tr>';
+    });
+    rowsHtml += '</tbody></table>';
+  }
+
+  if((rep.descriptive_result || '').trim()){
+    rowsHtml += '<div class="lp-sec-h">Findings / Description</div><div class="lp-desc">' + esc(rep.descriptive_result) + '</div>';
+  }
+
+  var sheet = document.getElementById('lr-print-sheet');
+  sheet.innerHTML =
+    '<div class="lp-head">' +
+      '<img class="lp-logo" src="' + esc(ci.logo || '/files/logo.png') + '" alt="" onerror="this.style.display=\'none\'">' +
+      '<div class="lp-co">' +
+        '<h1>' + esc((ci.name || 'JEEVAN HEALTHCARE AND MEDICALS').toUpperCase()) + '</h1>' +
+        (ci.address ? '<div>' + esc(ci.address) + '</div>' : '') +
+        '<div>' + [ci.phone_no ? 'Ph: ' + ci.phone_no : '', ci.email ? 'Email: ' + ci.email : ''].filter(Boolean).map(esc).join(' | ') + '</div>' +
+      '</div>' +
+      '<div class="lp-title"><b>LABORATORY REPORT</b><span>' + esc(rep.status || 'Draft') + (rep.lab_test ? ' • ' + esc(rep.lab_test) : '') + '</span></div>' +
+    '</div>' +
+    '<table class="lp-info">' +
+      '<tr><td class="k">Patient Name</td><td style="width:35%"><b>' + esc((p.name || rep.patient_name || '').toUpperCase()) + '</b></td><td class="k">Report Date</td><td style="width:35%">' + esc(fmtDate(rep.date)) + (rep.time ? ' ' + esc(rep.time) : '') + '</td></tr>' +
+      '<tr><td class="k">Patient ID</td><td>' + esc(p.uid || p.id || rep.patient || '') + '</td><td class="k">Age / Sex</td><td>' + esc([p.age || rep.patient_age, p.sex || rep.patient_sex].filter(Boolean).join(' / ')) + '</td></tr>' +
+      '<tr><td class="k">Referred By</td><td>' + esc(pracName ? 'Dr. ' + pracName : '—') + '</td><td class="k">Sample</td><td>' + esc(rep.sample_info || '—') + '</td></tr>' +
+      (p.mobile ? '<tr><td class="k">Mobile</td><td colspan="3">' + esc(p.mobile) + '</td></tr>' : '') +
+    '</table>' +
+    rowsHtml +
+    ((rep.lab_test_comment || '').trim() ? '<div class="lp-cmt"><b>Comments / Impression:</b> ' + esc(rep.lab_test_comment) + '</div>' : '') +
+    '<div class="lp-sign">' +
+      '<div><i>*** End of Report ***</i></div>' +
+      '<div class="sbox">Authorized Signatory / Lab Technician</div>' +
+    '</div>' +
+    '<div class="lp-foot">' +
+      '<span>Printed on ' + esc(new Date().toLocaleString()) + '</span>' +
+      '<span>Computer-generated clinical laboratory report</span>' +
+    '</div>';
+
+  setTimeout(function(){ window.print(); }, 120);
+}
+
+function printSavedLabTest(ltId){
+  var found = STATE.lab_tests.find(function(x){ return x.name === ltId; });
+  if(found){
+    buildAndPrintReport({
+      lab_test: found.name,
+      template: found.template,
+      lab_test_name: found.lab_test_name,
+      department: found.department,
+      status: found.status,
+      date: found.date,
+      time: found.time,
+      practitioner: found.practitioner,
+      practitioner_name: found.practitioner_name,
+      patient: STATE.patient ? STATE.patient.id : '',
+      patient_name: STATE.patient ? STATE.patient.name : '',
+      patient_age: found.patient_age,
+      patient_sex: found.patient_sex,
+      sample_info: found.sample_info,
+      normal_items: found.normal_items || [],
+      descriptive_items: found.descriptive_items || [],
+      descriptive_result: found.descriptive_result || '',
+      lab_test_comment: found.lab_test_comment || ''
+    });
+    return;
+  }
+  apiGet('lab_template_detail', {lab_test: ltId}).then(function(det){
+    buildAndPrintReport(det);
+  }).catch(function(e){ showAlert(e.message, 'err'); });
+}
+
+$('#btn-ed-print').onclick = function(){
+  if(!STATE.editor) return;
+  buildAndPrintReport({
+    lab_test: STATE.editor.lab_test || '',
+    template: STATE.editor.template,
+    lab_test_name: STATE.editor.lab_test_name,
+    department: STATE.editor.department,
+    status: STATE.editor.lab_test ? STATE.editor.status : 'Draft Preview',
+    date: $('#ed-date').value || STATE.today,
+    time: $('#ed-time').value || STATE.nowtime,
+    practitioner: $('#ed-prac').value || '',
+    sample_info: STATE.editor.sample_info || '',
+    normal_items: STATE.editor.normal_items || [],
+    descriptive_items: STATE.editor.descriptive_items || [],
+    descriptive_result: $('#ed-desc-text').value || '',
+    lab_test_comment: $('#ed-comment').value || ''
+  });
+};
+
+// Boot + deep-link support
+loadMeta().then(function(){
+  var qPat = params.get('patient') || '';
+  var qEnc = params.get('encounter') || '';
+  var qLt = params.get('lab_test') || '';
+  var qTpl = params.get('template') || '';
+  if(qLt){
+    apiGet('lab_template_detail', {lab_test: qLt}).then(function(det){
+      if(det && det.patient){
+        selectPatient(det.patient, qEnc, function(){ renderEditor(det); });
+      }
+    }).catch(function(e){ showAlert(e.message, 'err'); });
+  }else if(qPat || qEnc){
+    selectPatient(qPat, qEnc, function(){
+      if(qTpl) openEditorByTemplate(qTpl, '', '');
+    });
+  }
+});
+})();
+</script>

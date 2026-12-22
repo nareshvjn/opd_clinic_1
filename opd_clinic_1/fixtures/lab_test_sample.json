@@ -1,0 +1,38 @@
+[
+ {
+  "container_closure_color": null,
+  "docstatus": 0,
+  "doctype": "Lab Test Sample",
+  "name": "Whole Blood (EDTA)",
+  "sample": "Whole Blood (EDTA)",
+  "sample_type": null,
+  "sample_uom": "mL"
+ },
+ {
+  "container_closure_color": null,
+  "docstatus": 0,
+  "doctype": "Lab Test Sample",
+  "name": "Fluoride Plasma",
+  "sample": "Fluoride Plasma",
+  "sample_type": null,
+  "sample_uom": "mL"
+ },
+ {
+  "container_closure_color": null,
+  "docstatus": 0,
+  "doctype": "Lab Test Sample",
+  "name": "Serum",
+  "sample": "Serum",
+  "sample_type": null,
+  "sample_uom": "mL"
+ },
+ {
+  "container_closure_color": null,
+  "docstatus": 0,
+  "doctype": "Lab Test Sample",
+  "name": "Urine",
+  "sample": "Urine",
+  "sample_type": null,
+  "sample_uom": "mL"
+ }
+]
