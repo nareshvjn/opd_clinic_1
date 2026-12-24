@@ -97,13 +97,14 @@ rx_rows = frappe.db.sql("""
         lp.lab_test_name,
         pe.patient,
         pe.patient_name,
-        pe.custom_patient_uid,
-        pe.custom_patient_mobile,
+        pt.uid as patient_uid,
+        pt.mobile as mobile,
         pe.encounter_date,
         pe.practitioner_name,
         pe.docstatus
     from `tabLab Prescription` lp
     inner join `tabPatient Encounter` pe on pe.name = lp.parent
+    left join `tabPatient` pt on pt.name = pe.patient
     where pe.docstatus < 2
     order by pe.encounter_date desc, pe.creation desc, lp.idx asc
     limit 200
@@ -153,8 +154,8 @@ for rr in rx_rows:
             "encounter_date": str(rr.get("encounter_date") or ""),
             "patient": rr.get("patient") or "",
             "patient_name": p_name,
-            "patient_uid": rr.get("custom_patient_uid") or "",
-            "mobile": rr.get("custom_patient_mobile") or "",
+            "patient_uid": rr.get("patient_uid") or "",
+            "mobile": rr.get("mobile") or "",
             "practitioner_name": rr.get("practitioner_name") or "",
             "total_tests": 0,
             "pending_tests": 0,
