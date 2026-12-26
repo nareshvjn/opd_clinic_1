@@ -38,6 +38,23 @@ def batchify(code):
         it.save(ignore_permissions=True)
     return code
 
+def ensure_dosage_form(form_name="Tablet"):
+    if not frappe.db.exists("DocType", "Dosage Form"):
+        return form_name or "Tablet"
+    fn = (form_name or "Tablet").strip() or "Tablet"
+    if not frappe.db.exists("Dosage Form", fn):
+        try:
+            df = frappe.new_doc("Dosage Form")
+            df.name = fn
+            df.flags.name_set = True
+            df.dosage_form = fn
+            df.insert(ignore_permissions=True, ignore_mandatory=True)
+        except Exception:
+            pass
+    if frappe.db.exists("Dosage Form", fn):
+        return fn
+    return frappe.db.get_value("Dosage Form", {}, "name") or fn
+
 def ensure_medication_class():
     if not frappe.db.exists("DocType", "Medication Class"):
         return None
@@ -54,54 +71,124 @@ def ensure_medication_class():
 
 def ensure_medication(item_code, item_name):
     if not frappe.db.exists("DocType", "Medication"):
-        return
-    nm = item_name or item_code
-    if frappe.db.exists("Medication", nm) or frappe.db.exists("Medication", {"item": item_code}):
-        return
+        return None
+    nm = (item_name or item_code or "").strip()
+    if not nm:
+        return None
+
+    meta_med = frappe.get_meta("Medication")
+    has_mli = bool(frappe.db.exists("DocType", "Medication Linked Item")) and meta_med.has_field("linked_items")
+
+    existing = None
+    if frappe.db.exists("Medication", nm):
+        existing = nm
+    elif has_mli:
+        existing = frappe.db.get_value("Medication Linked Item", {"item": item_code}, "parent")
+    if not existing and meta_med.has_field("generic_name"):
+        existing = frappe.db.get_value("Medication", {"generic_name": nm}, "name")
+    if not existing and meta_med.has_field("item"):
+        existing = frappe.db.get_value("Medication", {"item": item_code}, "name")
+    if not existing and meta_med.has_field("item_code"):
+        existing = frappe.db.get_value("Medication", {"item_code": item_code}, "name")
+
+    item_row = frappe.db.get_value("Item", item_code, ["item_group", "stock_uom"], as_dict=True) or {}
+    grp = item_row.get("item_group") or ("Drug" if frappe.db.exists("Item Group", "Drug") else frappe.db.get_value("Item Group", {"is_group": 0}, "name"))
+    uom_val = item_row.get("stock_uom") or "Nos"
+
+    if existing:
+        if has_mli and not frappe.db.exists("Medication Linked Item", {"parent": existing, "item": item_code}):
+            try:
+                med = frappe.get_doc("Medication", existing)
+                med.append("linked_items", {
+                    "item": item_code,
+                    "item_code": item_code,
+                    "item_group": grp,
+                    "stock_uom": uom_val,
+                    "is_billable": 1,
+                    "rate": 0.0,
+                })
+                med.save(ignore_permissions=True)
+            except Exception as e:
+                frappe.log_error("ph_purchase_save ensure_medication link failed for " + str(item_code) + ": " + str(e), "ph_purchase_save")
+        return existing
+
     try:
         med = frappe.new_doc("Medication")
         med.name = nm
         med.flags.name_set = True
-        med.medication_name = nm
-        med.generic_name = nm
-        med.item = item_code
-        
+        if meta_med.has_field("medication_name"):
+            med.medication_name = nm
+        if meta_med.has_field("generic_name"):
+            med.generic_name = nm
+        if meta_med.has_field("item"):
+            med.item = item_code
+        if meta_med.has_field("item_code"):
+            med.item_code = item_code
+
         m_class = ensure_medication_class()
-        if m_class:
+        if m_class and meta_med.has_field("medication_class"):
             med.medication_class = m_class
-            
-        if hasattr(med, "strength"):
-            med.strength = 1
-            
+
+        if meta_med.has_field("dosage_form"):
+            med.dosage_form = ensure_dosage_form("Tablet")
+
+        if meta_med.has_field("strength"):
+            med.strength = 1.0
+        if meta_med.has_field("strength_uom"):
+            med.strength_uom = uom_val
+        if meta_med.has_field("is_orderable"):
+            med.is_orderable = 1
+        if meta_med.has_field("price_list") and frappe.db.exists("Price List", "Standard Selling"):
+            med.price_list = "Standard Selling"
+
+        if has_mli:
+            med.append("linked_items", {
+                "item": item_code,
+                "item_code": item_code,
+                "item_group": grp,
+                "stock_uom": uom_val,
+                "is_billable": 1,
+                "rate": 0.0,
+            })
+
         med.flags.ignore_mandatory = True
         med.insert(ignore_permissions=True, ignore_mandatory=True)
-    except Exception:
-        pass
+        return med.name
+    except Exception as e:
+        frappe.log_error("ph_purchase_save ensure_medication failed for " + str(item_code) + ": " + str(e), "ph_purchase_save")
+        return None
 
 def ensure_item(name):
+    code = None
+    item_name = name
     if frappe.db.exists("Item", name):
-        return batchify(name)
-    found = frappe.db.get_value("Item", {"item_name": name}, "name")
-    if found:
-        return batchify(found)
-    
-    grp = "Drug"
-    if not frappe.db.exists("Item Group", "Drug"):
-        grp = frappe.db.get_value("Item Group", {"is_group": 0}, "name")
-        
-    it = frappe.new_doc("Item")
-    it.item_code = name
-    it.item_name = name
-    it.item_group = grp
-    it.stock_uom = "Nos"
-    it.is_stock_item = 1
-    it.has_batch_no = 1
-    it.has_expiry_date = 1
-    it.create_new_batch = 0
-    it.insert(ignore_permissions=True)
-    
-    ensure_medication(it.name, it.item_name)
-    return it.name
+        code = batchify(name)
+        item_name = frappe.db.get_value("Item", code, "item_name") or name
+    else:
+        found = frappe.db.get_value("Item", {"item_name": name}, "name")
+        if found:
+            code = batchify(found)
+            item_name = frappe.db.get_value("Item", code, "item_name") or name
+        else:
+            grp = "Drug"
+            if not frappe.db.exists("Item Group", "Drug"):
+                grp = frappe.db.get_value("Item Group", {"is_group": 0}, "name")
+
+            it = frappe.new_doc("Item")
+            it.item_code = name
+            it.item_name = name
+            it.item_group = grp
+            it.stock_uom = "Nos"
+            it.is_stock_item = 1
+            it.has_batch_no = 1
+            it.has_expiry_date = 1
+            it.create_new_batch = 0
+            it.insert(ignore_permissions=True)
+            code = it.name
+            item_name = it.item_name
+
+    ensure_medication(code, item_name)
+    return code
 
 def ensure_batch(item, batch_in, expiry, hsn, gst, mrp, rate, net, upp):
     bname = (batch_in or "").strip()
