@@ -74,6 +74,7 @@ try:
             select patient from `tabPatient Encounter`
             where encounter_date between %(d1)s and %(d2)s
               and docstatus < 2 and ifnull(patient, '') != ''
+              and ifnull(appointment, '') = ''
         ) v
     """, q_params, as_dict=True)
     if rv and rv[0] and rv[0].visited is not None:
