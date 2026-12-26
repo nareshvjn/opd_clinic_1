@@ -55,19 +55,19 @@ def sales_invoice_has_permission(doc=None, ptype=None, user=None):
 	Allows reading, printing, reporting, and creating/submitting brand-new (non-amended) invoices.
 	"""
 	if not doc or not ptype:
-		return None
+		return True
 	if can_edit_sales_invoice(doc, user):
-		return None
+		return True
 
 	if ptype not in BLOCKED_AMEND_PTYPES | BLOCKED_EXISTING_PTYPES:
-		return None
+		return True
 
 	# Block creating/saving/submitting amended replacements (e.g. after cancellation)
 	if (doc.get("amended_from") or "").strip() and ptype in BLOCKED_AMEND_PTYPES:
 		return False
 
 	if not _is_persisted_doc(doc):
-		return None
+		return True
 
 	if ptype in BLOCKED_EXISTING_PTYPES:
 		return False
@@ -78,7 +78,7 @@ def sales_invoice_has_permission(doc=None, ptype=None, user=None):
 		if db_status != 0:
 			return False
 
-	return None
+	return True
 
 
 def validate_sales_invoice_mutation(doc, method=None):
