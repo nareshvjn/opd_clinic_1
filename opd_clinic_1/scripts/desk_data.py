@@ -430,7 +430,7 @@ for r in rows:
         str(r.get("appointment_date") or date),
         r.practitioner,
         inv_cache,
-    ) if can_consult else None
+    ) if (can_consult or is_nurse) else None
     inv = inv_info.name if inv_info else ""
     inv_docstatus = inv_info.docstatus if inv_info else None
     inv_total = float(inv_info.grand_total or 0) if inv_info else 0.0
@@ -474,6 +474,6 @@ except:
 
 frappe.response["message"] = {
     "appointments": out, "practitioners": practitioners, "prac": prac, "my_prac": my_prac,
-    "can_pick": can_pick, "can_consult": can_consult, "is_admin": is_admin, "today": str(frappe.utils.today()),
+    "can_pick": can_pick, "can_consult": can_consult, "can_view_encounter": bool(can_consult or is_nurse), "is_admin": is_admin, "today": str(frappe.utils.today()),
     "statuses": statuses, "csrf": token, "modes": modes,
 }

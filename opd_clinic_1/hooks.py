@@ -132,6 +132,7 @@ after_install = "opd_clinic_1.setup.after_migrate"
 #
 has_permission = {
 	"Sales Invoice": "opd_clinic_1.permissions.sales_invoice_has_permission",
+	"Patient Encounter": "opd_clinic_1.permissions.patient_encounter_has_permission",
 }
 
 # DocType Class
@@ -152,7 +153,14 @@ doc_events = {
 		"before_update_after_submit": "opd_clinic_1.permissions.validate_sales_invoice_mutation",
 		"before_cancel": "opd_clinic_1.permissions.validate_sales_invoice_mutation",
 		"on_trash": "opd_clinic_1.permissions.validate_sales_invoice_mutation",
-	}
+	},
+	"Patient Encounter": {
+		"before_save": "opd_clinic_1.permissions.validate_patient_encounter_mutation",
+		"before_submit": "opd_clinic_1.permissions.validate_patient_encounter_mutation",
+		"before_update_after_submit": "opd_clinic_1.permissions.validate_patient_encounter_mutation",
+		"before_cancel": "opd_clinic_1.permissions.validate_patient_encounter_mutation",
+		"on_trash": "opd_clinic_1.permissions.validate_patient_encounter_mutation",
+	},
 }
 
 # Scheduled Tasks

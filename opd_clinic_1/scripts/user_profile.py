@@ -74,6 +74,10 @@ else:
                 can_sales = True
                 break
 
+    can_edit_encounter = can_consultation
+    can_edit_invoice = is_admin or ("Accounts Manager" in roles) or ("Physician" in roles)
+    can_edit_sale = is_admin or ("Accounts Manager" in roles) or ("Stock Manager" in roles)
+
     # Matches lab_meta.py / lab_save.py access rules for /lab-results
     can_lab = is_admin
     if not can_lab:
@@ -109,6 +113,9 @@ else:
             "pharmacy": can_pharmacy,
             "sales": can_sales,
             "lab_results": can_lab,
-            "erpnext": can_erpnext
+            "erpnext": can_erpnext,
+            "edit_encounter": can_edit_encounter,
+            "edit_invoice": can_edit_invoice,
+            "edit_sale": can_edit_sale
         }
     }

@@ -173,19 +173,21 @@ elif action == "patient_encounters":
     frappe.response["message"] = {"encounters": get_patient_encounters(patient_id)}
 
 elif action == "load_invoice":
-    if not can_edit_invoice:
-        frappe.throw("You do not have permission to edit invoices.")
     inv_name = (f.get("name") or "").strip()
     if not inv_name or not frappe.db.exists("Sales Invoice", inv_name):
         frappe.throw("Invoice not found.")
     doc = frappe.get_doc("Sales Invoice", inv_name)
-    if doc.docstatus == 2:
+    if doc.docstatus == 2 and can_edit_invoice:
         frappe.throw("Cancelled invoices cannot be edited.")
 
     today_d = frappe.utils.getdate(frappe.utils.today())
     doc_d = frappe.utils.getdate(doc.posting_date) if doc.posting_date else today_d
-    if doc_d < today_d and not is_admin:
-        frappe.throw("Only admin accounts can edit past-dated invoices.")
+    if can_edit_invoice and doc_d < today_d and not is_admin:
+        # Allow viewing past-dated invoices in read-only mode when user cannot edit them
+        read_only_past = True
+    else:
+        read_only_past = False
+    effective_can_edit = bool(can_edit_invoice and doc.docstatus != 2 and not read_only_past)
 
     mode = ""
     if doc.payments:
@@ -296,6 +298,8 @@ elif action == "load_invoice":
     encounters_list = get_patient_encounters(doc.get("patient") or "")
 
     frappe.response["message"] = {
+        "can_edit_invoice": effective_can_edit,
+        "read_only": not effective_can_edit,
         "invoice": {
             "name": doc.name,
             "docstatus": doc.docstatus,

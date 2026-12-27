@@ -1,4 +1,4 @@
-"""Custom permission guards for Sales Invoice editing, cancellation, and amendment."""
+"""Custom permission guards for Sales Invoice and Patient Encounter editing."""
 
 import frappe
 from frappe.utils import cint
@@ -6,9 +6,11 @@ from frappe.utils import cint
 ADMIN_EDIT_ROLES = frozenset({"Healthcare Administrator", "System Manager", "Accounts Manager"})
 PHARMACY_EDIT_ROLES = ADMIN_EDIT_ROLES | frozenset({"Stock Manager"})
 CONSULT_EDIT_ROLES = ADMIN_EDIT_ROLES | frozenset({"Physician"})
+ENCOUNTER_EDIT_ROLES = frozenset({"Healthcare Administrator", "System Manager", "Physician"})
 
 BLOCKED_EXISTING_PTYPES = frozenset({"write", "cancel", "delete", "amend"})
 BLOCKED_AMEND_PTYPES = frozenset({"create", "write", "submit", "amend"})
+ENCOUNTER_MUTATION_PTYPES = frozenset({"create", "write", "submit", "cancel", "delete", "amend"})
 
 
 def is_pharmacy_sales_invoice(doc):
@@ -100,3 +102,34 @@ def validate_sales_invoice_mutation(doc, method=None):
 		db_status = cint(frappe.db.get_value("Sales Invoice", doc.name, "docstatus") or 0)
 		if db_status == 0 and cint(doc.docstatus) == 0:
 			frappe.throw("You do not have permission to edit draft invoices.", frappe.PermissionError)
+
+
+def can_edit_patient_encounter(user=None):
+	"""Return True if the user can create, edit, submit, cancel, delete, or amend Patient Encounters."""
+	user = user or frappe.session.user
+	if not user or user == "Guest":
+		return False
+	if user == "Administrator":
+		return True
+	roles = set(frappe.get_roles(user))
+	return bool(roles & ENCOUNTER_EDIT_ROLES)
+
+
+def patient_encounter_has_permission(doc=None, ptype=None, user=None):
+	"""Allow view/print/report on Patient Encounters for staff while restricting mutations."""
+	if not doc or not ptype:
+		return True
+	if can_edit_patient_encounter(user):
+		return True
+	if ptype in ENCOUNTER_MUTATION_PTYPES:
+		return False
+	return True
+
+
+def validate_patient_encounter_mutation(doc, method=None):
+	"""Defense-in-depth lifecycle guard preventing non-doctors/admins from modifying encounters."""
+	if getattr(doc.flags, "ignore_permissions", False):
+		return
+	if can_edit_patient_encounter():
+		return
+	frappe.throw("Only doctors or administrators can modify patient encounters.", frappe.PermissionError)

@@ -13,11 +13,12 @@ if not is_admin:
     for r in ["Healthcare Administrator", "System Manager"]:
         if frappe.db.exists("Has Role", {"parent": user, "role": r}):
             is_admin = True
-ok = is_admin
-if not ok and frappe.db.exists("Has Role", {"parent": user, "role": "Physician"}):
-    ok = True
+is_doctor = bool(frappe.db.exists("Has Role", {"parent": user, "role": "Physician"}))
+is_nurse = bool(frappe.db.exists("Has Role", {"parent": user, "role": "Nursing User"}))
+can_edit_enc = bool(is_admin or is_doctor)
+ok = can_edit_enc or is_nurse
 if not ok:
-    frappe.throw("Only doctors can access consultations.")
+    frappe.throw("Only authorized clinic staff can access consultations.")
 
 def names(dt, limit=500):
     out = []
@@ -54,7 +55,7 @@ if not patient_id:
     frappe.throw("No patient selected. Open this page from the doctor desk.")
 
 pat = frappe.get_doc("Patient", patient_id)
-if not pat.uid:
+if can_edit_enc and not pat.uid:
     today_str = str(frappe.utils.today())
     p_date = today_str.split("-")
     mmyy = p_date[1] + p_date[0][2:]
@@ -422,7 +423,7 @@ for h in frappe.get_all("Patient Encounter", filters=hx_filters,
     })
 
 # Auto-cleanup: rename any Medications that were prefixed with "Tablet "
-if frappe.db.exists("DocType", "Medication"):
+if can_edit_enc and frappe.db.exists("DocType", "Medication"):
     try:
         bad_meds = frappe.get_all("Medication", filters=[["name", "like", "Tablet %"]], fields=["name"], limit=50)
         for bm in bad_meds:
@@ -656,6 +657,8 @@ else:
         "lab_meta": lab_meta,
         "lab_items": lab_items,
         "is_admin": is_admin,
+        "can_edit": can_edit_enc,
+        "read_only": not can_edit_enc,
         "today": str(frappe.utils.today()),
         "csrf": token,
     }
