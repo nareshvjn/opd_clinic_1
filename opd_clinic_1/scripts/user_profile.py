@@ -10,11 +10,24 @@
 # frequency: All
 # disabled: 0
 
+company = ""
+try:
+    company = frappe.db.get_single_value("Global Defaults", "default_company") or ""
+    if company:
+        company = frappe.db.get_value("Company", company, "company_name") or company
+    else:
+        co_rows = frappe.get_all("Company", fields=["company_name", "name"], order_by="creation asc", limit=1)
+        if co_rows:
+            company = co_rows[0].get("company_name") or co_rows[0].get("name") or ""
+except Exception:
+    pass
+
 user = frappe.session.user
 if not user or user == "Guest":
     frappe.response["message"] = {
         "logged_in": False,
-        "user": "Guest"
+        "user": "Guest",
+        "company": company
     }
 else:
     u = frappe.db.get_value("User", user, ["name", "email", "first_name", "last_name", "full_name", "user_image", "user_type"], as_dict=True) or {}
@@ -82,6 +95,7 @@ else:
         "email": u.get("email") or user,
         "full_name": full_name,
         "user_image": u.get("user_image") or "",
+        "company": company,
         "practitioner": prac.get("practitioner_name") or "",
         "department": prac.get("department") or "",
         "roles": roles,
