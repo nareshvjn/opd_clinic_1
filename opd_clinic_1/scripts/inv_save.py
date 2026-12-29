@@ -9,16 +9,18 @@
 
 user = frappe.session.user
 is_admin = (user == "Administrator")
+user_roles = []
 if not is_admin:
-    for r in ["Healthcare Administrator", "System Manager"]:
-        if frappe.db.exists("Has Role", {"parent": user, "role": r}):
-            is_admin = True
-            break
+    for rr in frappe.get_all("Has Role", filters={"parent": user}, fields=["role"]):
+        if rr.role:
+            user_roles.append(rr.role)
+    if ("Healthcare Administrator" in user_roles) or ("System Manager" in user_roles):
+        is_admin = True
 
 ok = is_admin
 if not ok:
     for r in ["Physician", "Accounts Manager", "Accounts User", "Sales User", "Stock Manager", "Stock User"]:
-        if frappe.db.exists("Has Role", {"parent": user, "role": r}):
+        if r in user_roles:
             ok = True
             break
 if not ok:
@@ -26,10 +28,8 @@ if not ok:
 
 can_edit_invoice = is_admin
 if not can_edit_invoice:
-    for r in ["Accounts Manager", "Physician"]:
-        if frappe.db.exists("Has Role", {"parent": user, "role": r}):
-            can_edit_invoice = True
-            break
+    if ("Accounts Manager" in user_roles) or ("Physician" in user_roles):
+        can_edit_invoice = True
 
 def is_ref_free(ref_dt, ref_dn, exclude_inv=""):
     if not ref_dt or not ref_dn or not frappe.db.exists(ref_dt, ref_dn):
@@ -398,6 +398,50 @@ else:
     except Exception:
         pass
 
+    # Batch-preload Item records and Medication links to avoid per-line N+1 queries
+    req_codes = []
+    req_names = []
+    for ln in lines:
+        ic = (ln.get("item_code") or "").strip()
+        cn = (ln.get("item_name") or "").strip()
+        if ic and ic not in req_codes:
+            req_codes.append(ic)
+        if cn and cn not in req_names:
+            req_names.append(cn)
+
+    items_by_code = {}
+    nonstock_item_by_name = {}
+    if req_codes:
+        for im in frappe.get_all("Item", filters={"name": ["in", req_codes]}, fields=["name"] + item_fetch_fields, limit=500):
+            items_by_code[im.name] = im
+    if req_names:
+        for im in frappe.get_all("Item", filters={"item_name": ["in", req_names], "is_stock_item": 0, "disabled": 0}, fields=["name"] + item_fetch_fields, limit=500):
+            if im.item_name and im.item_name not in nonstock_item_by_name:
+                nonstock_item_by_name[im.item_name] = im
+            items_by_code[im.name] = im
+
+    med_linked_codes = {}
+    resolved_check_codes = []
+    for ic in items_by_code:
+        if ic not in ["MISC-SERVICE", "CLINIC-SERVICE"] and ic not in resolved_check_codes:
+            resolved_check_codes.append(ic)
+    if resolved_check_codes:
+        try:
+            if has_med_item:
+                for mr in frappe.get_all("Medication", filters={"item": ["in", resolved_check_codes]}, fields=["item"], limit=500):
+                    if mr.get("item"):
+                        med_linked_codes[mr.get("item")] = True
+            if has_med_item_code:
+                for mr in frappe.get_all("Medication", filters={"item_code": ["in", resolved_check_codes]}, fields=["item_code"], limit=500):
+                    if mr.get("item_code"):
+                        med_linked_codes[mr.get("item_code")] = True
+            if has_mli_dt:
+                for mr in frappe.get_all("Medication Linked Item", filters={"item": ["in", resolved_check_codes]}, fields=["item"], limit=500):
+                    if mr.get("item"):
+                        med_linked_codes[mr.get("item")] = True
+        except Exception:
+            pass
+
     misc_item_code = ""
     line_pricing = []
     has_drug_line = False
@@ -420,35 +464,30 @@ else:
             disc = 100.0
 
         resolved_code = ""
-        if item_code and frappe.db.exists("Item", item_code):
+        item_meta_vals = {}
+        if item_code and item_code in items_by_code:
             resolved_code = item_code
+            item_meta_vals = items_by_code[item_code]
         elif custom_name:
-            matched_item = frappe.db.get_value("Item", {"item_name": custom_name, "is_stock_item": 0, "disabled": 0}, "name")
-            if matched_item:
-                resolved_code = matched_item
+            matched_obj = nonstock_item_by_name.get(custom_name)
+            if matched_obj:
+                resolved_code = matched_obj.name
+                item_meta_vals = matched_obj
             else:
                 misc_item_code = resolve_misc_service_item(misc_item_code)
                 resolved_code = misc_item_code
+                if resolved_code not in items_by_code:
+                    items_by_code[resolved_code] = frappe.db.get_value("Item", resolved_code, item_fetch_fields, as_dict=True) or {}
+                item_meta_vals = items_by_code[resolved_code]
         else:
             frappe.throw("Each line item must specify an item or service name.")
 
-        item_meta_vals = frappe.db.get_value("Item", resolved_code, item_fetch_fields, as_dict=True) or {}
         final_name = custom_name or item_meta_vals.get("item_name") or resolved_code
         final_desc = desc or final_name
         uom = item_meta_vals.get("stock_uom") or "Nos"
         ig = str(item_meta_vals.get("item_group") or "").strip().lower()
         is_stock = int(item_meta_vals.get("is_stock_item") or 0)
-        med_linked = False
-        if resolved_code and resolved_code not in ["MISC-SERVICE", "CLINIC-SERVICE"] and not is_stock:
-            try:
-                if has_med_item and frappe.db.exists("Medication", {"item": resolved_code}):
-                    med_linked = True
-                elif has_med_item_code and frappe.db.exists("Medication", {"item_code": resolved_code}):
-                    med_linked = True
-                elif has_mli_dt and frappe.db.exists("Medication Linked Item", {"item": resolved_code}):
-                    med_linked = True
-            except Exception:
-                pass
+        med_linked = (not is_stock) and bool(med_linked_codes.get(resolved_code))
         line_txt = (resolved_code + " " + final_name + " " + ig).lower()
         is_drug_line = ("consult" not in line_txt) and (
             is_stock == 1

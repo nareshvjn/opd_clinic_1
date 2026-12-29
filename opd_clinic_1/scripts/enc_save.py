@@ -9,14 +9,14 @@
 
 user = frappe.session.user
 is_admin = (user == "Administrator")
+user_roles = []
 if not is_admin:
-    for r in ["Healthcare Administrator", "System Manager"]:
-        if frappe.db.exists("Has Role", {"parent": user, "role": r}):
-            is_admin = True
-            break
-ok = is_admin
-if not ok and frappe.db.exists("Has Role", {"parent": user, "role": "Physician"}):
-    ok = True
+    for rr in frappe.get_all("Has Role", filters={"parent": user}, fields=["role"]):
+        if rr.role:
+            user_roles.append(rr.role)
+    if ("Healthcare Administrator" in user_roles) or ("System Manager" in user_roles):
+        is_admin = True
+ok = is_admin or ("Physician" in user_roles)
 if not ok:
     frappe.throw("Only doctors can save a consultation.")
 
@@ -88,12 +88,25 @@ drugs = json.loads(f.get("drugs") or "[]")
 labs = json.loads(f.get("labs") or "[]")
 vitals = json.loads(f.get("vitals") or "{}")
 
-for c in symptoms:
-    if not frappe.db.exists("Complaint", c):
+existing_complaints = {}
+clean_symptoms = [c.strip() for c in symptoms if (c or "").strip()]
+if clean_symptoms:
+    for r in frappe.get_all("Complaint", filters={"name": ["in", clean_symptoms]}, fields=["name"], limit=500):
+        existing_complaints[r.name] = True
+for c in clean_symptoms:
+    if c not in existing_complaints:
         frappe.get_doc({"doctype": "Complaint", "complaints": c}).insert(ignore_permissions=True)
-for d in diagnoses:
-    if not frappe.db.exists("Diagnosis", d):
+        existing_complaints[c] = True
+
+existing_diagnoses = {}
+clean_diagnoses = [d.strip() for d in diagnoses if (d or "").strip()]
+if clean_diagnoses:
+    for r in frappe.get_all("Diagnosis", filters={"name": ["in", clean_diagnoses]}, fields=["name"], limit=500):
+        existing_diagnoses[r.name] = True
+for d in clean_diagnoses:
+    if d not in existing_diagnoses:
         frappe.get_doc({"doctype": "Diagnosis", "diagnosis": d}).insert(ignore_permissions=True)
+        existing_diagnoses[d] = True
 
 # Vital signs (optional)
 vs = None
@@ -191,6 +204,97 @@ has_item_fld = meta_med.has_field("item") if meta_med else False
 has_item_code_fld = meta_med.has_field("item_code") if meta_med else False
 has_mli_dt = frappe.db.exists("DocType", "Medication Linked Item")
 
+# Preload Medication, linked Items, and default Dosage Form in batch (avoids N+1 queries)
+drug_names = []
+for dr in drugs:
+    nm = (dr.get("drug") or "").strip()
+    if nm and nm not in drug_names:
+        drug_names.append(nm)
+
+med_by_name = {}
+med_by_label = {}
+med_names_found = []
+if meta_med and drug_names:
+    m_flds = ["name", "dosage_form"]
+    if has_med_name:
+        m_flds.append("medication_name")
+    if has_item_fld:
+        m_flds.append("item")
+    if has_item_code_fld:
+        m_flds.append("item_code")
+    for mr in frappe.get_all("Medication", filters={"name": ["in", drug_names]}, fields=m_flds, limit=500):
+        med_by_name[mr.name] = mr
+        if mr.name not in med_names_found:
+            med_names_found.append(mr.name)
+    if has_med_name:
+        missing_nm = [x for x in drug_names if x not in med_by_name]
+        if missing_nm:
+            for mr in frappe.get_all("Medication", filters={"medication_name": ["in", missing_nm]}, fields=m_flds, limit=500):
+                med_by_name[mr.name] = mr
+                if mr.get("medication_name"):
+                    med_by_label[mr.get("medication_name")] = mr.name
+                if mr.name not in med_names_found:
+                    med_names_found.append(mr.name)
+
+mli_by_med = {}
+if has_mli_dt and med_names_found:
+    try:
+        for ml in frappe.get_all("Medication Linked Item", filters={"parent": ["in", med_names_found]}, fields=["parent", "item"], limit=500):
+            par = ml.get("parent")
+            itm = ml.get("item")
+            if par and itm and par not in mli_by_med:
+                mli_by_med[par] = itm
+    except Exception:
+        pass
+
+cand_items = []
+for nm in drug_names:
+    if nm not in cand_items:
+        cand_items.append(nm)
+for mn in med_names_found:
+    if mn not in cand_items:
+        cand_items.append(mn)
+    md = med_by_name.get(mn) or {}
+    for kf in ("item", "item_code"):
+        iv = md.get(kf)
+        if iv and iv not in cand_items:
+            cand_items.append(iv)
+    li = mli_by_med.get(mn)
+    if li and li not in cand_items:
+        cand_items.append(li)
+
+item_exists_map = {}
+item_by_item_name = {}
+item_by_item_code = {}
+if cand_items:
+    for ir in frappe.get_all("Item", filters={"name": ["in", cand_items]}, fields=["name", "item_name", "item_code"], limit=500):
+        item_exists_map[ir.name] = ir.name
+        if ir.get("item_name"):
+            item_by_item_name[ir.get("item_name")] = ir.name
+        if ir.get("item_code"):
+            item_by_item_code[ir.get("item_code")] = ir.name
+    still_missing = [x for x in cand_items if x not in item_exists_map]
+    if still_missing:
+        try:
+            for ir in frappe.get_all("Item", filters={"item_name": ["in", still_missing]}, fields=["name", "item_name"], limit=500):
+                if ir.get("item_name"):
+                    item_by_item_name[ir.get("item_name")] = ir.name
+                item_exists_map[ir.name] = ir.name
+            for ir in frappe.get_all("Item", filters={"item_code": ["in", still_missing]}, fields=["name", "item_code"], limit=500):
+                if ir.get("item_code"):
+                    item_by_item_code[ir.get("item_code")] = ir.name
+                item_exists_map[ir.name] = ir.name
+        except Exception:
+            pass
+
+default_dosage_form = "Tablet"
+try:
+    if not frappe.db.exists("Dosage Form", "Tablet"):
+        first_form = frappe.get_all("Dosage Form", fields=["name"], limit=1)
+        default_dosage_form = first_form[0].name if first_form else "Tablet"
+except Exception:
+    default_dosage_form = "Tablet"
+
 for dr in drugs:
     nm = (dr.get("drug") or "").strip()
     if not nm:
@@ -198,49 +302,36 @@ for dr in drugs:
 
     form = (dr.get("form") or "").strip()
 
-    # 1. Resolve existing Medication if present (do not create new Medication or Item)
+    # 1. Resolve existing Medication from batch cache (do not create new Medication or Item)
     med = None
     if meta_med:
-        med = frappe.db.get_value("Medication", nm, "name")
-        if not med and has_med_name:
-            med = frappe.db.get_value("Medication", {"medication_name": nm}, "name")
+        if nm in med_by_name:
+            med = nm
+        elif nm in med_by_label:
+            med = med_by_label[nm]
 
     if med:
-        # 2. Resolve linked Item without creating one
+        md = med_by_name.get(med) or {}
         item_code = None
         if has_item_fld:
-            item_code = frappe.db.get_value("Medication", med, "item")
+            item_code = md.get("item")
         elif has_item_code_fld:
-            item_code = frappe.db.get_value("Medication", med, "item_code")
-        if not item_code and has_mli_dt:
-            try:
-                item_code = frappe.db.get_value("Medication Linked Item", {"parent": med}, "item")
-            except Exception:
-                item_code = None
-        if not item_code and frappe.db.exists("Item", med):
-            item_code = frappe.db.get_value("Item", med, "name")
-        if not item_code and frappe.db.exists("Item", nm):
-            item_code = frappe.db.get_value("Item", nm, "name")
+            item_code = md.get("item_code")
         if not item_code:
-            try:
-                item_code = frappe.db.get_value("Item", {"item_name": med}, "name") or frappe.db.get_value("Item", {"item_code": nm}, "name")
-            except Exception:
-                item_code = None
+            item_code = mli_by_med.get(med)
+        if not item_code:
+            item_code = item_exists_map.get(med) or item_exists_map.get(nm)
+        if not item_code:
+            item_code = item_by_item_name.get(med) or item_by_item_code.get(nm)
 
         if not form:
-            try:
-                form = frappe.db.get_value("Medication", med, "dosage_form") or ""
-            except Exception:
-                pass
-        if not form:
-            first_form = frappe.get_all("Dosage Form", fields=["name"], limit=1)
-            form = first_form[0].name if first_form else "Tablet"
+            form = md.get("dosage_form") or default_dosage_form
 
         if target_dt == "Medication":
             final_code = med
         else:
             final_code = item_code
-            if not final_code or not frappe.db.exists(target_dt, final_code):
+            if not final_code or (target_dt == "Item" and final_code not in item_exists_map and not frappe.db.exists(target_dt, final_code)):
                 frappe.throw("Medication '" + med + "' does not have a linked " + target_dt + ".")
 
         row = {
@@ -251,13 +342,8 @@ for dr in drugs:
         if has_dp_med:
             row["medication"] = med
     else:
-        # Custom / unlisted medicine: store directly on this prescription without adding to Medication or Item
         if not form:
-            if frappe.db.exists("Dosage Form", "Tablet"):
-                form = "Tablet"
-            else:
-                first_form = frappe.get_all("Dosage Form", fields=["name"], limit=1)
-                form = first_form[0].name if first_form else "Tablet"
+            form = default_dosage_form
 
         row = {
             "dosage_form": form,
@@ -284,6 +370,50 @@ try:
 except Exception:
     lab_target_dt = "Lab Test Template"
 
+# Batch-preload Lab Test Templates and linked Items
+clean_labs = []
+for lt in labs:
+    lv = (lt or "").strip()
+    if lv and lv not in clean_labs:
+        clean_labs.append(lv)
+
+lt_by_name = {}
+lt_by_alias = {}
+lt_items_valid = {}
+if has_lab_dt and clean_labs:
+    lt_flds = ["name"]
+    for fld in ("item", "item_code", "lab_test_name", "lab_test_code"):
+        if lt_meta and lt_meta.has_field(fld) and fld not in lt_flds:
+            lt_flds.append(fld)
+    for lr in frappe.get_all("Lab Test Template", filters={"name": ["in", clean_labs]}, fields=lt_flds, limit=500):
+        lt_by_name[lr.name] = lr
+    miss_labs = [lv for lv in clean_labs if lv not in lt_by_name]
+    if miss_labs and lt_meta:
+        lab_or = []
+        for fld in ("item", "item_code", "lab_test_name", "lab_test_code"):
+            if lt_meta.has_field(fld):
+                lab_or.append([fld, "in", miss_labs])
+        if lab_or:
+            try:
+                for lr in frappe.get_all("Lab Test Template", or_filters=lab_or, fields=lt_flds, limit=500):
+                    lt_by_name[lr.name] = lr
+                    for fld in ("item", "item_code", "lab_test_name", "lab_test_code"):
+                        av = (lr.get(fld) or "").strip()
+                        if av and av not in lt_by_alias:
+                            lt_by_alias[av] = lr.name
+            except Exception:
+                pass
+    if lab_target_dt == "Item":
+        chk_lt_items = []
+        for lr in lt_by_name.values():
+            for fld in ("item", "item_code", "lab_test_code"):
+                iv = (lr.get(fld) or "").strip()
+                if iv and iv not in chk_lt_items:
+                    chk_lt_items.append(iv)
+        if chk_lt_items:
+            for ir in frappe.get_all("Item", filters={"name": ["in", chk_lt_items]}, fields=["name"], limit=500):
+                lt_items_valid[ir.name] = True
+
 for lt in labs:
     lt_val = (lt or "").strip()
     if not lt_val:
@@ -292,39 +422,28 @@ for lt in labs:
     lt_item = ""
     lt_label = ""
     if has_lab_dt:
-        lt_name = frappe.db.get_value("Lab Test Template", lt_val, "name")
-        if not lt_name and lt_meta:
-            for fld in ("item", "item_code", "lab_test_name", "lab_test_code"):
-                if lt_meta.has_field(fld):
-                    try:
-                        lt_name = frappe.db.get_value("Lab Test Template", {fld: lt_val}, "name")
-                        if lt_name:
-                            break
-                    except Exception:
-                        pass
+        if lt_val in lt_by_name:
+            lt_name = lt_val
+        elif lt_val in lt_by_alias:
+            lt_name = lt_by_alias[lt_val]
         if not lt_name:
             frappe.throw("Lab test '" + lt_val + "' was not found in Lab Test Template. Please choose a test from the list.")
+        lr = lt_by_name.get(lt_name) or {}
         if lt_meta:
             for fld in ("item", "item_code", "lab_test_code"):
                 if lt_meta.has_field(fld):
-                    try:
-                        val = (frappe.db.get_value("Lab Test Template", lt_name, fld) or "").strip()
-                        if val:
-                            lt_item = val
-                            break
-                    except Exception:
-                        pass
+                    val = (lr.get(fld) or "").strip()
+                    if val:
+                        lt_item = val
+                        break
             if lt_meta.has_field("lab_test_name"):
-                try:
-                    lt_label = (frappe.db.get_value("Lab Test Template", lt_name, "lab_test_name") or "").strip()
-                except Exception:
-                    pass
+                lt_label = (lr.get("lab_test_name") or "").strip()
     else:
         lt_name = lt_val
         lt_item = lt_val
 
     if lab_target_dt == "Item":
-        if not lt_item or not frappe.db.exists("Item", lt_item):
+        if not lt_item or lt_item not in lt_items_valid:
             frappe.throw("Lab test '" + lt_name + "' does not have a linked Item.")
         final_lab_code = lt_item
     else:

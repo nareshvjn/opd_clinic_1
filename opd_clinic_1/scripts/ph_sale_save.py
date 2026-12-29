@@ -9,15 +9,17 @@
 
 user = frappe.session.user
 is_admin = (user == "Administrator")
+user_roles = []
 if not is_admin:
-    for r in ["Healthcare Administrator", "System Manager"]:
-        if frappe.db.exists("Has Role", {"parent": user, "role": r}):
-            is_admin = True
-            break
+    for rr in frappe.get_all("Has Role", filters={"parent": user}, fields=["role"]):
+        if rr.role:
+            user_roles.append(rr.role)
+    if ("Healthcare Administrator" in user_roles) or ("System Manager" in user_roles):
+        is_admin = True
 ok = is_admin
 if not ok:
     for r in ["Stock User", "Stock Manager", "Accounts Manager", "Accounts User", "Sales User", "Purchase User", "System Manager"]:
-        if frappe.db.exists("Has Role", {"parent": user, "role": r}):
+        if r in user_roles:
             ok = True
             break
 if not ok:
@@ -25,10 +27,8 @@ if not ok:
 
 can_edit_sale = is_admin
 if not can_edit_sale:
-    for r in ["Accounts Manager", "Stock Manager"]:
-        if frappe.db.exists("Has Role", {"parent": user, "role": r}):
-            can_edit_sale = True
-            break
+    if ("Accounts Manager" in user_roles) or ("Stock Manager" in user_roles):
+        can_edit_sale = True
 
 def num(v):
     try:
