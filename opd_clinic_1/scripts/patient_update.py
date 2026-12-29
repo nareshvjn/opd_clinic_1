@@ -17,8 +17,9 @@ if not is_staff:
     if user_type == "System User":
         is_staff = True
 if not is_staff:
+    user_roles = [rr.role for rr in frappe.get_all("Has Role", filters={"parent": user}, fields=["role"]) if rr.role]
     for r in ["Healthcare Administrator", "System Manager", "Physician", "Nursing User", "Sales User", "Accounts User", "Stock User"]:
-        if frappe.db.exists("Has Role", {"parent": user, "role": r}):
+        if r in user_roles:
             is_staff = True
             break
 if not is_staff:
@@ -66,11 +67,13 @@ if uid and p.get("uid") != uid:
         pass
 
 full_name = (p.patient_name or (first + (" " + last if last else ""))).strip() or p.name
-if p.get("customer") and full_name and frappe.db.exists("Customer", p.customer):
-    try:
-        frappe.db.set_value("Customer", p.customer, "customer_name", full_name, update_modified=False)
-    except:
-        pass
+if p.get("customer") and full_name:
+    cur_cname = frappe.db.get_value("Customer", p.customer, "customer_name")
+    if cur_cname is not None and cur_cname != full_name:
+        try:
+            frappe.db.set_value("Customer", p.customer, "customer_name", full_name, update_modified=False)
+        except:
+            pass
 
 age = None
 if p.dob:

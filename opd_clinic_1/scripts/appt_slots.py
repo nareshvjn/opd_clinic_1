@@ -24,10 +24,9 @@ if not prac or not date:
 user = frappe.session.user
 is_admin = (user == "Administrator")
 if not is_admin and user and user != "Guest":
-    for r in ["Healthcare Administrator", "System Manager"]:
-        if frappe.db.exists("Has Role", {"parent": user, "role": r}):
-            is_admin = True
-            break
+    user_roles = [rr.role for rr in frappe.get_all("Has Role", filters={"parent": user}, fields=["role"]) if rr.role]
+    if ("Healthcare Administrator" in user_roles) or ("System Manager" in user_roles):
+        is_admin = True
 
 d = frappe.utils.getdate(date)
 if d < frappe.utils.getdate(frappe.utils.today()) and not is_admin:

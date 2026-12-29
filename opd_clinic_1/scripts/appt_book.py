@@ -13,10 +13,9 @@
 user = frappe.session.user
 is_admin = (user == "Administrator")
 if not is_admin and user and user != "Guest":
-    for r in ["Healthcare Administrator", "System Manager"]:
-        if frappe.db.exists("Has Role", {"parent": user, "role": r}):
-            is_admin = True
-            break
+    user_roles = [rr.role for rr in frappe.get_all("Has Role", filters={"parent": user}, fields=["role"]) if rr.role]
+    if ("Healthcare Administrator" in user_roles) or ("System Manager" in user_roles):
+        is_admin = True
 
 f = frappe.form_dict
 mode = f.get("mode")
@@ -46,9 +45,9 @@ for b in existing:
 
 if mode == "existing":
     patient = f.get("patient")
-    if not patient or not frappe.db.exists("Patient", {"name": patient, "status": "Active"}):
+    p_info = frappe.db.get_value("Patient", patient, ["status", "patient_name", "uid"], as_dict=True) if patient else None
+    if not p_info or p_info.get("status") != "Active":
         frappe.throw("Select the patient from the search results.")
-    p_info = frappe.db.get_value("Patient", patient, ["patient_name", "uid"], as_dict=True) or {}
     pt_name = (p_info.get("patient_name") or "").strip() or patient
     pt_uid = (p_info.get("uid") or "").strip()
 else:
@@ -84,30 +83,19 @@ else:
     mmyy = p_date[1] + p_date[0][2:]
     prefix = "JHAM-" + mmyy + "-"
 
-    # Direct database query so we always check true assigned UIDs even in Guest sessions
-    rows = frappe.db.sql("""
-        select uid from `tabPatient`
-        where uid like %s
-    """, (prefix + "%",), as_dict=True)
-
-    existing_uids = set()
-    max_seq = 0
-    for r in rows:
-        u = (r.get("uid") or "").strip()
-        if u:
-            existing_uids.add(u)
-            parts = u.split("-")
-            if len(parts) >= 3 and parts[-1].isdigit():
-                val = int(parts[-1])
-                if val > max_seq:
-                    max_seq = val
-
+    # Compute next sequence directly in SQL (avoids loading every UID row into Python)
     req_uid = (f.get("uid") or "").strip()
-    # If a valid, unassigned UID was submitted and belongs to this month's prefix, accept it;
-    # otherwise, assign the next unallocated sequence.
-    if req_uid and req_uid.startswith(prefix) and req_uid not in existing_uids:
-        assigned_uid = req_uid
-    else:
+    assigned_uid = ""
+    if req_uid and req_uid.startswith(prefix):
+        if not frappe.db.exists("Patient", {"uid": req_uid}):
+            assigned_uid = req_uid
+    if not assigned_uid:
+        max_row = frappe.db.sql("""
+            select max(cast(substring_index(uid, '-', -1) as unsigned)) as max_seq
+            from `tabPatient`
+            where uid like %s
+        """, (prefix + "%",), as_dict=True)
+        max_seq = int((max_row[0].get("max_seq") if max_row else 0) or 0)
         assigned_uid = prefix + str(max_seq + 1).zfill(6)
 
     p.uid = assigned_uid
@@ -116,15 +104,16 @@ else:
     pt_name = (first + (" " + last if last else "")).strip() or patient
     pt_uid = assigned_uid
 
-    # Force database persistence to bypass guest permission stripping on custom field
-    try:
-        frappe.db.set_value("Patient", patient, "uid", assigned_uid, update_modified=False)
-    except:
+    # Only run fallback set_value if permission stripping cleared the custom field
+    if (p.get("uid") or "").strip() != assigned_uid:
         try:
-            frappe.db.set_value("Patient", patient, "uid", assigned_uid)
+            frappe.db.set_value("Patient", patient, "uid", assigned_uid, update_modified=False)
         except:
-            pass
-    frappe.db.commit()
+            try:
+                frappe.db.set_value("Patient", patient, "uid", assigned_uid)
+            except:
+                pass
+        frappe.db.commit()
 
 a = frappe.new_doc("Patient Appointment")
 a.patient = patient
