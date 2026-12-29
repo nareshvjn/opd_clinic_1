@@ -7,10 +7,21 @@
 # frequency: All
 # disabled: 0
 
-ok = False
-for r in ["Stock User", "Stock Manager", "Accounts User", "Sales User", "Purchase User", "System Manager"]:
-    if frappe.db.exists("Has Role", {"parent": frappe.session.user, "role": r}):
-        ok = True
+user = frappe.session.user
+is_admin = (user == "Administrator")
+user_roles = []
+if not is_admin:
+    for rr in frappe.get_all("Has Role", filters={"parent": user}, fields=["role"]):
+        if rr.role:
+            user_roles.append(rr.role)
+    if ("Healthcare Administrator" in user_roles) or ("System Manager" in user_roles):
+        is_admin = True
+ok = is_admin
+if not ok:
+    for r in ["Stock User", "Stock Manager", "Accounts Manager", "Accounts User", "Sales User", "Purchase User", "Physician"]:
+        if r in user_roles:
+            ok = True
+            break
 if not ok:
     frappe.throw("You don't have access to the pharmacy.")
 
@@ -69,14 +80,19 @@ def resolve_item(code):
         pass
     return ""
 
-patient = frappe.form_dict.get("patient")
-if not patient:
+patient = (frappe.form_dict.get("patient") or "").strip()
+req_encounter = (frappe.form_dict.get("encounter") or "").strip()
+if not patient and not req_encounter:
     frappe.throw("Choose a patient first.")
 
 out = []
-encs = frappe.get_all("Patient Encounter", filters={"patient": patient, "docstatus": 1},
-    fields=["name", "encounter_date", "practitioner"],
-    order_by="encounter_date desc, creation desc", limit=5)
+if req_encounter and frappe.db.exists("Patient Encounter", req_encounter):
+    ev = frappe.db.get_value("Patient Encounter", req_encounter, ["name", "encounter_date", "practitioner", "docstatus"], as_dict=True)
+    encs = [ev] if ev and int(ev.get("docstatus") or 0) < 2 else []
+else:
+    encs = frappe.get_all("Patient Encounter", filters={"patient": patient, "docstatus": 1},
+        fields=["name", "encounter_date", "practitioner"],
+        order_by="encounter_date desc, creation desc", limit=5)
 for e in encs:
     doc = frappe.get_doc("Patient Encounter", e.name)
     drugs = []
