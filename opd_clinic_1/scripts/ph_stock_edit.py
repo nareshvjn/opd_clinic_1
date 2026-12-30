@@ -110,6 +110,18 @@ for fn, val in [("hsn_code", hsn), ("gst_rate", gst), ("mrp", mrp),
         b.set("custom_" + fn, val)
 b.save(ignore_permissions=True)
 
+new_batch = (f.get("new_batch") or "").strip()
+if new_batch and new_batch != bname:
+    if frappe.db.exists("Batch", new_batch):
+        frappe.throw("Batch number '" + new_batch + "' already exists.")
+    try:
+        renamed = frappe.rename_doc("Batch", bname, new_batch, merge=False, ignore_permissions=True)
+        bname = renamed or new_batch
+        if meta.has_field("batch_id"):
+            frappe.db.set_value("Batch", bname, "batch_id", bname, update_modified=False)
+    except Exception as e:
+        frappe.throw("Could not rename batch to '" + new_batch + "': " + str(e))
+
 cur = wh_qty(bname, wh)
 if cur is None:
     try:
