@@ -1,0 +1,16 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Prescription Dosage",
+  "dosage": "Once weekly",
+  "dosage_strength": [],
+  "name": "Once weekly"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Prescription Dosage",
+  "dosage": "Twice Weekly",
+  "dosage_strength": [],
+  "name": "Twice Weekly"
+ }
+]

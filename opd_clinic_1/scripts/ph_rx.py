@@ -26,9 +26,14 @@ if not ok:
     frappe.throw("You don't have access to the pharmacy.")
 
 def per_day(d):
+    s = str(d or "").strip().lower()
+    if s == "once weekly":
+        return 1.0 / 7.0
+    if s == "twice weekly":
+        return 2.0 / 7.0
     total = 0
     found = False
-    for part in str(d or "").replace("/", "-").replace(" ", "-").split("-"):
+    for part in s.replace("/", "-").replace(" ", "-").split("-"):
         try:
             total += float(part)
             found = True

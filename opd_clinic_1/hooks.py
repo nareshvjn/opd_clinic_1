@@ -412,4 +412,17 @@ fixtures = [
             ]
         ],
     },
+    {
+        "dt": "Prescription Dosage",
+        "filters": [
+            [
+                "name",
+                "in",
+                [
+                    "Once weekly",
+                    "Twice Weekly",
+                ],
+            ]
+        ],
+    },
 ]
