@@ -75,6 +75,22 @@ if p.get("customer") and full_name:
         except:
             pass
 
+# Keep cached patient_name in sync on existing appointments, encounters, vitals, and lab tests
+if full_name:
+    for dt in ("Patient Appointment", "Patient Encounter", "Vital Signs", "Lab Test"):
+        try:
+            if frappe.db.exists("DocType", dt) and frappe.get_meta(dt).has_field("patient_name"):
+                rows = frappe.get_all(
+                    dt,
+                    filters={"patient": p.name, "patient_name": ["!=", full_name]},
+                    fields=["name"],
+                    limit=500,
+                )
+                for row in rows:
+                    frappe.db.set_value(dt, row.name, "patient_name", full_name, update_modified=False)
+        except:
+            pass
+
 age = None
 if p.dob:
     try:
