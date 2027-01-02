@@ -64,10 +64,16 @@ for x in booked:
     busy.append([start, start + max(int(x.duration or 0), SLOT_MINUTES)])
 
 # 3. Hide times that have already passed today
+# For admin accounts today: only restrict to upcoming slots between 6:00 PM and 9:00 PM;
+# outside that window show all available slots for the same day.
 now = 0
 if d == frappe.utils.getdate(frappe.utils.today()):
     n = str(frappe.utils.now_datetime()).split(" ")[1].split(":")
-    now = int(n[0]) * 60 + int(n[1])
+    cur_min = int(n[0]) * 60 + int(n[1])
+    if is_admin and (cur_min < 18 * 60 or cur_min > 21 * 60):
+        now = 0
+    else:
+        now = cur_min
 
 # 4. Cut the working hours into 10-minute slots
 slots = []
