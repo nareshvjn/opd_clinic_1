@@ -119,16 +119,20 @@ elif appt_id:
                        "period": x.period or "", "comment": x.comment or ""} for x in e.drug_prescription],
             "labs": [x.lab_test_code for x in e.lab_test_prescription],
         }
+
+v_fields = ["name", "docstatus", "temperature", "pulse", "respiratory_rate",
+            "bp_systolic", "bp_diastolic", "height", "weight", "bmi", "signs_date"]
+v = []
+if appt_id:
     v = frappe.get_all("Vital Signs", filters={"appointment": appt_id, "docstatus": ["<", 2]},
-        fields=["name", "docstatus", "temperature", "pulse", "respiratory_rate",
-                "bp_systolic", "bp_diastolic", "height", "weight", "bmi", "signs_date"], limit=1)
-    if not v and patient_id:
-        v = frappe.get_all("Vital Signs", filters={"patient": patient_id, "docstatus": ["<", 2]},
-            fields=["name", "docstatus", "temperature", "pulse", "respiratory_rate",
-                    "bp_systolic", "bp_diastolic", "height", "weight", "bmi", "signs_date"],
-            order_by="signs_date desc", limit=1)
-    if v:
-        vit = v[0]
+        fields=v_fields, order_by="modified desc", limit=1)
+if not v and patient_id:
+    v = frappe.get_all("Vital Signs", filters={"patient": patient_id, "docstatus": ["<", 2]},
+        fields=v_fields, order_by="signs_date desc, modified desc", limit=1)
+if v:
+    vit = dict(v[0])
+    if vit.get("signs_date"):
+        vit["signs_date"] = str(vit.get("signs_date"))
 
 current_enc_name = enc.get("name") if enc else ""
 current_appt_name = appt_id or ""
@@ -406,8 +410,8 @@ elif current_appt_name:
     hx_filters["appointment"] = ["!=", current_appt_name]
 
 for h in frappe.get_all("Patient Encounter", filters=hx_filters,
-        fields=["name", "appointment", "encounter_date", "encounter_comment"],
-        order_by="encounter_date desc", limit=5):
+        fields=["name", "appointment", "encounter_date", "encounter_comment", "practitioner_name"],
+        order_by="encounter_date desc, creation desc", limit=10):
     if current_enc_name and h.name == current_enc_name:
         continue
     if current_appt_name and h.appointment == current_appt_name:
@@ -416,9 +420,19 @@ for h in frappe.get_all("Patient Encounter", filters=hx_filters,
     history.append({
         "encounter": h.name,
         "name": h.name,
-        "date": str(h.encounter_date),
+        "date": str(h.encounter_date or ""),
         "appointment": h.appointment or "",
-        "diagnosis": [x.diagnosis for x in hd.diagnosis],
+        "practitioner_name": h.get("practitioner_name") or "",
+        "symptoms": [x.complaint for x in hd.symptoms if x.complaint],
+        "diagnosis": [x.diagnosis for x in hd.diagnosis if x.diagnosis],
+        "drugs": [{
+            "drug": (x.drug_code or x.get("drug_name") or x.get("medication") or ""),
+            "form": x.dosage_form or "",
+            "dosage": x.dosage or "",
+            "period": x.period or "",
+            "comment": x.comment or "",
+        } for x in hd.drug_prescription],
+        "labs": [(x.lab_test_code or x.get("lab_test_name") or "") for x in hd.lab_test_prescription if (x.lab_test_code or x.get("lab_test_name"))],
         "comment": h.encounter_comment or "",
     })
 
