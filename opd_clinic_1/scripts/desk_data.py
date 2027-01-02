@@ -43,7 +43,10 @@ elif mine:
 else:
     frappe.throw("Your user isn't linked to a Healthcare Practitioner. Ask an administrator to set the User ID on your practitioner record.")
 
-filters = {"appointment_date": date, "status": ["!=", "Cancelled"]}
+include_cancelled = (frappe.form_dict.get("include_cancelled") or "").strip() in ("1", "true", "True", "yes")
+filters = {"appointment_date": date}
+if not include_cancelled:
+    filters["status"] = ["!=", "Cancelled"]
 if prac:
     filters["practitioner"] = prac
 rows = frappe.get_all("Patient Appointment", filters=filters,
