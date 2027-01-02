@@ -26,7 +26,7 @@ def names(dt, limit=500):
         if limit:
             records = frappe.get_all(dt, fields=["name"], order_by="name", limit=limit)
         else:
-            records = frappe.get_all(dt, fields=["name"], order_by="name")
+            records = frappe.get_all(dt, fields=["name"], order_by="name", limit=5000)
         for r in records:
             out.append(r.name)
     except:

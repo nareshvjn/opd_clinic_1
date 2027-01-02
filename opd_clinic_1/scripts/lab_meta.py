@@ -88,7 +88,16 @@ for t in templates:
         if kl and kl not in tpl_lookup:
             tpl_lookup[kl] = tname
 
+# Optional date filter (YYYY-MM-DD): filters orders & reports to that day when provided
+req_date = (frappe.form_dict.get("date") or "").strip()
+
 # Recent encounters that have ordered lab tests from consultation.html
+rx_params = {}
+rx_where = "where pe.docstatus < 2"
+if req_date:
+    rx_where += " and pe.encounter_date = %(req_date)s"
+    rx_params["req_date"] = req_date
+rx_limit = 200
 rx_rows = frappe.db.sql("""
     select
         lp.name as prescription,
@@ -100,15 +109,16 @@ rx_rows = frappe.db.sql("""
         pt.uid as patient_uid,
         pt.mobile as mobile,
         pe.encounter_date,
+        pe.practitioner,
         pe.practitioner_name,
         pe.docstatus
     from `tabLab Prescription` lp
     inner join `tabPatient Encounter` pe on pe.name = lp.parent
     left join `tabPatient` pt on pt.name = pe.patient
-    where pe.docstatus < 2
+    """ + rx_where + """
     order by pe.encounter_date desc, pe.creation desc, lp.idx asc
-    limit 200
-""", as_dict=True)
+    limit """ + str(rx_limit) + """
+""", rx_params, as_dict=True)
 
 # Fetch active Lab Tests for these patients to mark pending vs completed
 pat_ids = []
@@ -143,7 +153,7 @@ for rr in rx_rows:
     if not enc_id:
         continue
     if enc_id not in enc_map:
-        if len(enc_order) >= 25:
+        if not req_date and len(enc_order) >= 25:
             continue
         enc_order.append(enc_id)
         p_name = (rr.get("patient_name") or "").strip()
@@ -156,12 +166,14 @@ for rr in rx_rows:
             "patient_name": p_name,
             "patient_uid": rr.get("patient_uid") or "",
             "mobile": rr.get("mobile") or "",
+            "practitioner": rr.get("practitioner") or "",
             "practitioner_name": rr.get("practitioner_name") or "",
             "total_tests": 0,
             "pending_tests": 0,
             "draft_tests": 0,
             "completed_tests": 0,
-            "tests": []
+            "tests": [],
+            "items": []
         }
 
     em = enc_map[enc_id]
@@ -182,30 +194,46 @@ for rr in rx_rows:
                 linked = cand
                 break
 
+    item_status = "Pending"
     if not linked:
         em["pending_tests"] = em["pending_tests"] + 1
     elif linked.get("docstatus") == 1:
         em["completed_tests"] = em["completed_tests"] + 1
+        item_status = linked.get("status") or "Completed"
     else:
         em["draft_tests"] = em["draft_tests"] + 1
+        item_status = "Draft"
+
+    em["items"].append({
+        "prescription": rx_id,
+        "lab_test_name": label or tpl_name,
+        "template": tpl_name,
+        "lab_test": linked.get("name") if linked else "",
+        "status": item_status,
+        "docstatus": int(linked.get("docstatus") or 0) if linked else -1,
+    })
 
 recent_orders = []
 for eid in enc_order:
     recent_orders.append(enc_map[eid])
 
 # Recent lab reports entered (Draft or Completed)
+rep_filters = {"docstatus": ["<", 2]}
+if req_date:
+    rep_filters["date"] = req_date
 recent_reports = frappe.get_all(
     "Lab Test",
-    filters={"docstatus": ["<", 2]},
+    filters=rep_filters,
     fields=[
         "name", "patient", "patient_name", "template", "lab_test_name",
-        "department", "date", "status", "docstatus", "practitioner_name", "prescription"
+        "department", "date", "time", "status", "docstatus", "practitioner_name", "prescription"
     ],
     order_by="modified desc",
-    limit=20
+    limit=200 if req_date else 50
 )
 for rep in recent_reports:
     rep["date"] = str(rep.get("date") or "")
+    rep["time"] = str(rep.get("time") or "").split(".")[0]
 
 token = ""
 try:
